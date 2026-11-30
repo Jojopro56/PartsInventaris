@@ -104,20 +104,60 @@
       animation: navPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Print-styling uitsluitend voor het Bode-label */
+    /* Print-styling uitsluitend voor het Bode-label / Pakbon */
+    @page {
+      margin: 12mm;
+    }
+
     @media print {
-      body * {
-        visibility: hidden;
+      html, body {
+        height: auto !important;
+        min-height: 0 !important;
+        background: white !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
       }
-      #bode-label-print-area, #bode-label-print-area * {
-        visibility: visible;
+
+      body > *:not(#bode-modal) {
+        display: none !important;
       }
+
+      #bode-modal {
+        position: static !important;
+        display: block !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+
+      #bode-modal > div {
+        position: static !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+        transform: none !important;
+        animation: none !important;
+      }
+
+      #bode-modal > div > *:not(#bode-label-print-area) {
+        display: none !important;
+      }
+
       #bode-label-print-area {
-        position: fixed;
-        inset: 0;
-        background: white;
-        padding: 24px;
-        z-index: 9999;
+        position: static !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: 560px !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        background: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
     }
   </style>
@@ -947,6 +987,42 @@
           </div>
         </div>
 
+        <!-- Foto's van artikel (max. 5, met opmerking, crop/zoom & volgorde) -->
+        <div id="form-photo-section" class="p-3.5 rounded-xl bg-volvo-canvas border border-volvo-line space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold text-volvo-slate block">Foto's van artikel</span>
+              <span class="text-[11px] text-volvo-muted">Laat staat of schade zien (max. 5 foto's)</span>
+            </div>
+            <span id="form-photo-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-volvo-ice text-volvo-navy border border-volvo-navy/15">0 / 5</span>
+          </div>
+
+          <input type="file" id="form-photo-input" accept="image/*" multiple class="hidden" onchange="handleFormPhotoSelect(event)">
+          <input type="file" id="form-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleFormPhotoSelect(event)">
+
+          <div id="form-photo-actions" class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="document.getElementById('form-camera-input').click()"
+              class="min-h-[44px] px-3 py-2 rounded-xl bg-white border border-volvo-line hover:border-volvo-navy text-xs font-semibold text-volvo-slate flex items-center justify-center gap-1.5 active:scale-98 transition cursor-pointer">
+              <svg class="w-4 h-4 text-volvo-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+              <span>Maak foto</span>
+            </button>
+            <button type="button" onclick="document.getElementById('form-photo-input').click()"
+              class="min-h-[44px] px-3 py-2 rounded-xl bg-volvo-ice border border-volvo-navy/20 hover:bg-blue-100/70 text-xs font-semibold text-volvo-navy flex items-center justify-center gap-1.5 active:scale-98 transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span>Kies foto('s)</span>
+            </button>
+          </div>
+
+          <div id="form-photo-list" class="space-y-2.5">
+            <!-- Gevuld via JS -->
+          </div>
+        </div>
+
         <div class="flex gap-2.5 pt-2">
           <button type="button" onclick="closeModal('item-modal')" class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl border border-volvo-line text-sm font-medium text-volvo-slate hover:bg-gray-50 cursor-pointer">
             Annuleren
@@ -960,9 +1036,139 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- FOTO BEWERKEN / CROPPEN / INZOOMEN MODAL (Mobile friendly)            -->
+  <!-- ===================================================================== -->
+  <div id="photo-editor-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[80] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up max-h-[95vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-volvo-line flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-volvo-slate">Foto bewerken / bijsnijden</h3>
+          <p class="text-[11px] text-volvo-muted">Sleep om te verplaatsen en zoom in op eventuele schade</p>
+        </div>
+        <button type="button" onclick="closePhotoEditor()" class="p-2 rounded-xl text-volvo-muted hover:bg-gray-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Interactief crop canvas -->
+        <div class="relative rounded-2xl bg-slate-900 overflow-hidden border border-slate-800 aspect-[4/3] flex items-center justify-center touch-none select-none">
+          <canvas id="photo-editor-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <!-- Subtiel 3x3 raster -->
+          <div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
+            <div class="border-r border-b border-white/15"></div>
+            <div class="border-r border-b border-white/15"></div>
+            <div class="border-b border-white/15"></div>
+            <div class="border-r border-b border-white/15"></div>
+            <div class="border-r border-b border-white/15"></div>
+            <div class="border-b border-white/15"></div>
+            <div class="border-r border-white/15"></div>
+            <div class="border-r border-white/15"></div>
+            <div></div>
+          </div>
+        </div>
+
+        <!-- Zoom & Draaien controls -->
+        <div class="space-y-3 bg-volvo-canvas p-3.5 rounded-xl border border-volvo-line">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs font-semibold text-volvo-slate">Inzoomen</span>
+            <span id="photo-editor-zoom-label" class="text-xs font-bold text-volvo-navy font-mono">1.0x</span>
+          </div>
+          <input type="range" id="photo-editor-zoom" min="1" max="4" step="0.05" value="1" oninput="updatePhotoEditorZoom(this.value)"
+            class="w-full h-2 cursor-pointer">
+
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" onclick="rotatePhotoEditor()"
+              class="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-white border border-volvo-line hover:border-volvo-navy text-xs font-semibold text-volvo-slate flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span>90° draaien</span>
+            </button>
+            <button type="button" onclick="resetPhotoEditorTransform()"
+              class="min-h-[42px] px-4 py-2 rounded-xl bg-white border border-volvo-line hover:bg-gray-50 text-xs font-semibold text-volvo-muted cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Opmerking bij deze foto -->
+        <div>
+          <label class="block text-xs font-semibold text-volvo-slate mb-1">Opmerking bij foto (optioneel)</label>
+          <input type="text" id="photo-editor-note" maxlength="120" placeholder="Bijv. Zie hier schade stoeprand"
+            class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white focus:outline-none focus:ring-2 focus:ring-volvo-navy">
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-volvo-canvas border-t border-volvo-line flex gap-2.5">
+        <button type="button" onclick="closePhotoEditor()"
+          class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl border border-volvo-line bg-white text-xs sm:text-sm font-medium text-volvo-slate hover:bg-gray-50 cursor-pointer">
+          Annuleren
+        </button>
+        <button type="button" onclick="savePhotoEditor()"
+          class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-volvo-navy text-white text-xs sm:text-sm font-semibold hover:bg-volvo-navyHover cursor-pointer">
+          Uitsnede opslaan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOTO LIGHTBOX (Volledig scherm weergave vanuit detailpagina)          -->
+  <!-- ===================================================================== -->
+  <div id="photo-lightbox-modal" onclick="if(event.target===this) closeModal('photo-lightbox-modal')"
+    style="background-color: rgba(2, 6, 23, 0.94);"
+    class="fixed inset-0 bg-slate-950/95 backdrop-blur-sm z-[95] hidden flex-col items-center justify-between p-3 sm:p-6">
+    <!-- Bovenbalk met teller, desktop vergrootglas-toggle & duidelijk kruisje -->
+    <div class="w-full max-w-3xl flex items-center justify-between gap-2 text-white shrink-0">
+      <div class="flex items-center gap-2">
+        <span id="lightbox-counter" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/15 border border-white/15">1 / 1</span>
+        <button type="button" id="lightbox-loupe-toggle" onclick="toggleLightboxLoupe()"
+          class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-volvo-navy border border-white/25 text-white cursor-pointer transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+          </svg>
+          <span id="lightbox-loupe-label">Vergrootglas aan (2.5x)</span>
+        </button>
+      </div>
+      <button type="button" onclick="closeModal('photo-lightbox-modal')" aria-label="Foto sluiten"
+        class="min-w-[44px] min-h-[44px] px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+        <span class="text-xs font-semibold hidden sm:inline">Sluiten</span>
+      </button>
+    </div>
+
+    <!-- Foto container (Desktop: vergrootglas bij hover • Mobiel: pinch-to-zoom) -->
+    <div id="lightbox-stage" class="relative flex-1 w-full max-w-3xl flex items-center justify-center min-h-0 py-3 overflow-hidden touch-none"
+      onclick="if(event.target===this) closeModal('photo-lightbox-modal')">
+      <button type="button" id="lightbox-prev" onclick="stepDetailPhoto(-1)" aria-label="Vorige foto"
+        class="absolute left-1 sm:left-3 z-20 w-11 h-11 rounded-full bg-black/65 hover:bg-black/85 border border-white/20 text-white flex items-center justify-center active:scale-95 transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <img id="lightbox-img" src="" alt="Artikel foto" draggable="false"
+        class="max-h-full max-w-full rounded-2xl object-contain shadow-2xl select-none origin-center transition-transform duration-75">
+      <div id="lightbox-loupe"
+        class="hidden pointer-events-none fixed z-30 w-44 h-44 rounded-full border-2 border-white shadow-[0_12px_35px_rgba(0,0,0,0.65)] bg-no-repeat bg-slate-950 ring-2 ring-volvo-navy/60"></div>
+      <button type="button" id="lightbox-next" onclick="stepDetailPhoto(1)" aria-label="Volgende foto"
+        class="absolute right-1 sm:right-3 z-20 w-11 h-11 rounded-full bg-black/65 hover:bg-black/85 border border-white/20 text-white flex items-center justify-center active:scale-95 transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- Opmerking onderaan -->
+    <div class="w-full max-w-2xl flex justify-center shrink-0 min-h-[36px]">
+      <p id="lightbox-note" class="px-4 py-2 rounded-xl bg-white/15 border border-white/15 text-xs sm:text-sm text-white text-center hidden"></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- TOAST MELDING                                                         -->
   <!-- ===================================================================== -->
-  <div id="toast" class="fixed bottom-24 md:bottom-6 right-4 left-4 sm:left-auto z-50 hidden items-center gap-2.5 bg-volvo-slate text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-up">
+  <div id="toast" class="fixed bottom-24 md:bottom-6 right-4 left-4 sm:left-auto z-[90] hidden items-center gap-2.5 bg-volvo-slate text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-up">
     <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
     </svg>
@@ -1046,28 +1252,31 @@
           return getInitialDummyData();
         }
       },
+      persistItems(items) {
+        try {
+          localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(items));
+          return items;
+        } catch (err) {
+          console.error('Opslaglimiet bereikt:', err);
+          showToast('Opslagruimte vol! Verwijder enkele foto’s of oude items.');
+          return this.loadItems();
+        }
+      },
       saveItem(item) {
-        const items = [item, ...this.loadItems()];
-        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(items));
-        return items;
+        return this.persistItems([item, ...this.loadItems()]);
       },
       saveItems(newItems) {
-        const items = [...newItems, ...this.loadItems()];
-        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(items));
-        return items;
+        return this.persistItems([...newItems, ...this.loadItems()]);
       },
       updateItem(id, updates) {
         const items = this.loadItems().map(i => i.id === id ? { ...i, ...updates } : i);
-        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(items));
-        return items;
+        return this.persistItems(items);
       },
       updateStatus(id, status, gereserveerdDoor = null, referentie = '') {
         return this.updateItem(id, { status, gereserveerdDoor, referentie });
       },
       deleteItem(id) {
-        const items = this.loadItems().filter(i => i.id !== id);
-        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(items));
-        return items;
+        return this.persistItems(this.loadItems().filter(i => i.id !== id));
       }
     };
 
@@ -1442,6 +1651,7 @@
                   ${avgTread.toFixed(1)} mm
                 </span>
                 ${hasDamage ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200">Schade</span>' : ''}
+                ${(item.photos && item.photos.length > 0) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-volvo-ice text-volvo-navy border border-volvo-navy/15 inline-flex items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>${item.photos.length}</span>` : ''}
                 ${daysOld > 90 && !isReserved ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800">${daysOld}d</span>` : ''}
               </div>
             </div>
@@ -1526,6 +1736,301 @@
      * 7. DETAIL MODAL (Claimen, Klantvoorstel kopiëren & Bode-label printen)
      * =========================================================================
      */
+    let detailGalleryPhotos = [];
+    let detailGalleryIndex = 0;
+
+    function renderDetailGalleryHTML(photos, itemId) {
+      detailGalleryPhotos = Array.isArray(photos) ? photos : [];
+      detailGalleryIndex = 0;
+      if (!detailGalleryPhotos.length) {
+        return `
+          <button type="button" onclick="openItemPhotos('${itemId}')"
+            class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-dashed border-volvo-navy/30 bg-volvo-ice/50 hover:bg-volvo-ice text-volvo-navy text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
+            <span>+ Foto's toevoegen aan dit artikel (0 / 5)</span>
+          </button>
+        `;
+      }
+
+      const first = detailGalleryPhotos[0];
+      return `
+        <div class="rounded-2xl border border-volvo-line bg-volvo-canvas overflow-hidden">
+          <div class="relative aspect-[4/3] sm:aspect-[16/10] bg-slate-900 flex items-center justify-center overflow-hidden">
+            <img id="detail-main-photo" src="${first.dataUrl}" alt="Artikel foto 1" onclick="openPhotoLightbox()"
+              class="w-full h-full object-contain cursor-zoom-in">
+            <span id="detail-photo-counter" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/60 text-white text-[11px] font-semibold">
+              1 / ${detailGalleryPhotos.length}
+            </span>
+            ${detailGalleryPhotos.length > 1 ? `
+              <button type="button" onclick="stepDetailPhoto(-1)" aria-label="Vorige foto"
+                class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <button type="button" onclick="stepDetailPhoto(1)" aria-label="Volgende foto"
+                class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            ` : ''}
+          </div>
+          <div id="detail-photo-note" class="${first.note ? '' : 'hidden'} px-3.5 py-2.5 bg-amber-50 border-t border-amber-200 text-xs text-amber-950 font-medium">
+            ${first.note ? escapeHtml(first.note) : ''}
+          </div>
+          <div class="p-2.5 flex items-center justify-between gap-2 bg-white border-t border-volvo-line">
+            <div class="flex gap-2 overflow-x-auto no-scrollbar">
+              ${detailGalleryPhotos.map((p, idx) => `
+                <button type="button" onclick="selectDetailPhoto(${idx})" id="detail-thumb-${idx}"
+                  class="detail-photo-thumb relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border-2 ${idx === 0 ? 'border-volvo-navy ring-2 ring-volvo-navy/20' : 'border-transparent opacity-70 hover:opacity-100'} transition cursor-pointer">
+                  <img src="${p.dataUrl}" alt="Miniatuur ${idx + 1}" class="w-full h-full object-cover">
+                </button>
+              `).join('')}
+            </div>
+            <button type="button" onclick="openItemPhotos('${itemId}')"
+              class="shrink-0 min-h-[38px] px-3 py-1.5 rounded-xl bg-volvo-ice border border-volvo-navy/20 text-volvo-navy text-[11px] font-semibold hover:bg-blue-100/70 cursor-pointer">
+              ${detailGalleryPhotos.length < MAX_ITEM_PHOTOS ? '+ Foto / Bewerk' : 'Bewerk foto\'s'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openItemPhotos(itemId) {
+      closeModal('detail-modal');
+      openItemModal(itemId);
+      requestAnimationFrame(() => {
+        const section = document.getElementById('form-photo-section');
+        if (section) section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function selectDetailPhoto(idx) {
+      if (!detailGalleryPhotos.length) return;
+      detailGalleryIndex = (idx + detailGalleryPhotos.length) % detailGalleryPhotos.length;
+      const p = detailGalleryPhotos[detailGalleryIndex];
+
+      const mainImg = document.getElementById('detail-main-photo');
+      const counter = document.getElementById('detail-photo-counter');
+      const noteEl = document.getElementById('detail-photo-note');
+      if (mainImg) mainImg.src = p.dataUrl;
+      if (counter) counter.textContent = `${detailGalleryIndex + 1} / ${detailGalleryPhotos.length}`;
+      if (noteEl) {
+        if (p.note) {
+          noteEl.textContent = p.note;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.textContent = '';
+          noteEl.classList.add('hidden');
+        }
+      }
+
+      document.querySelectorAll('.detail-photo-thumb').forEach((el, i) => {
+        if (i === detailGalleryIndex) {
+          el.classList.add('border-volvo-navy', 'ring-2', 'ring-volvo-navy/20');
+          el.classList.remove('border-transparent', 'opacity-70');
+        } else {
+          el.classList.remove('border-volvo-navy', 'ring-2', 'ring-volvo-navy/20');
+          el.classList.add('border-transparent', 'opacity-70');
+        }
+      });
+
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCounter = document.getElementById('lightbox-counter');
+      const lbNote = document.getElementById('lightbox-note');
+      if (lbImg) lbImg.src = p.dataUrl;
+      if (lbCounter) lbCounter.textContent = `${detailGalleryIndex + 1} / ${detailGalleryPhotos.length}`;
+      if (lbNote) {
+        if (p.note) {
+          lbNote.textContent = p.note;
+          lbNote.classList.remove('hidden');
+        } else {
+          lbNote.textContent = '';
+          lbNote.classList.add('hidden');
+        }
+      }
+      resetLightboxTransform();
+    }
+
+    function stepDetailPhoto(delta) {
+      selectDetailPhoto(detailGalleryIndex + delta);
+    }
+
+    let lightboxState = {
+      loupeEnabled: true,
+      loupeZoom: 2.5,
+      pinchScale: 1,
+      panX: 0,
+      panY: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      pinchDist: null,
+      pinchStartScale: 1,
+      lastTapTime: 0
+    };
+
+    function isDesktopPointer() {
+      return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    }
+
+    function resetLightboxTransform() {
+      lightboxState.pinchScale = 1;
+      lightboxState.panX = 0;
+      lightboxState.panY = 0;
+      lightboxState.dragging = false;
+      lightboxState.pinchDist = null;
+      const lbImg = document.getElementById('lightbox-img');
+      if (lbImg) lbImg.style.transform = '';
+      const loupe = document.getElementById('lightbox-loupe');
+      if (loupe) loupe.classList.add('hidden');
+    }
+
+    function applyLightboxPinchTransform() {
+      const lbImg = document.getElementById('lightbox-img');
+      if (!lbImg) return;
+      if (lightboxState.pinchScale <= 1.01) {
+        lightboxState.pinchScale = 1;
+        lightboxState.panX = 0;
+        lightboxState.panY = 0;
+        lbImg.style.transform = '';
+      } else {
+        lbImg.style.transform = `translate3d(${lightboxState.panX}px, ${lightboxState.panY}px, 0) scale(${lightboxState.pinchScale})`;
+      }
+    }
+
+    function toggleLightboxLoupe() {
+      lightboxState.loupeEnabled = !lightboxState.loupeEnabled;
+      const btn = document.getElementById('lightbox-loupe-toggle');
+      const label = document.getElementById('lightbox-loupe-label');
+      const loupe = document.getElementById('lightbox-loupe');
+      if (btn) {
+        btn.classList.toggle('bg-volvo-navy', lightboxState.loupeEnabled);
+        btn.classList.toggle('bg-white/15', !lightboxState.loupeEnabled);
+      }
+      if (label) {
+        label.textContent = lightboxState.loupeEnabled
+          ? `Vergrootglas aan (${lightboxState.loupeZoom.toFixed(1)}x)`
+          : 'Vergrootglas uit';
+      }
+      if (!lightboxState.loupeEnabled && loupe) {
+        loupe.classList.add('hidden');
+      }
+    }
+
+    function openPhotoLightbox() {
+      if (!detailGalleryPhotos.length) return;
+      selectDetailPhoto(detailGalleryIndex);
+      const prevBtn = document.getElementById('lightbox-prev');
+      const nextBtn = document.getElementById('lightbox-next');
+      const showNav = detailGalleryPhotos.length > 1;
+      if (prevBtn) prevBtn.classList.toggle('hidden', !showNav);
+      if (nextBtn) nextBtn.classList.toggle('hidden', !showNav);
+      openModal('photo-lightbox-modal');
+    }
+
+    (function initLightboxZoomAndLoupe() {
+      const stage = document.getElementById('lightbox-stage');
+      const img = document.getElementById('lightbox-img');
+      const loupe = document.getElementById('lightbox-loupe');
+      if (!stage || !img || !loupe) return;
+
+      function updateLoupe(clientX, clientY) {
+        if (!isDesktopPointer() || !lightboxState.loupeEnabled || !img.src) {
+          loupe.classList.add('hidden');
+          return;
+        }
+        const rect = img.getBoundingClientRect();
+        if (
+          rect.width <= 0 || rect.height <= 0 ||
+          clientX < rect.left || clientX > rect.right ||
+          clientY < rect.top || clientY > rect.bottom
+        ) {
+          loupe.classList.add('hidden');
+          return;
+        }
+
+        const relX = clientX - rect.left;
+        const relY = clientY - rect.top;
+        const zoom = lightboxState.loupeZoom;
+        const loupeSize = 176; // w-44 = 176px
+        const half = loupeSize / 2;
+
+        loupe.style.left = `${clientX - half}px`;
+        loupe.style.top = `${clientY - half}px`;
+        loupe.style.backgroundImage = `url("${img.src}")`;
+        loupe.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
+        loupe.style.backgroundPosition = `${-(relX * zoom - half)}px ${-(relY * zoom - half)}px`;
+        loupe.classList.remove('hidden');
+      }
+
+      img.addEventListener('mousemove', e => updateLoupe(e.clientX, e.clientY));
+      img.addEventListener('mouseleave', () => loupe.classList.add('hidden'));
+      img.addEventListener('wheel', e => {
+        if (!isDesktopPointer() || !lightboxState.loupeEnabled) return;
+        e.preventDefault();
+        const step = e.deltaY < 0 ? 0.3 : -0.3;
+        lightboxState.loupeZoom = Math.max(1.5, Math.min(4.5, Number((lightboxState.loupeZoom + step).toFixed(1))));
+        const label = document.getElementById('lightbox-loupe-label');
+        if (label) label.textContent = `Vergrootglas aan (${lightboxState.loupeZoom.toFixed(1)}x)`;
+        updateLoupe(e.clientX, e.clientY);
+      }, { passive: false });
+
+      // Mobile: alleen pinch-to-zoom (en slepen wanneer ingezoomd + dubbeltik om te resetten)
+      stage.addEventListener('touchstart', e => {
+        loupe.classList.add('hidden');
+        if (e.touches.length === 2) {
+          lightboxState.dragging = false;
+          lightboxState.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          lightboxState.pinchStartScale = lightboxState.pinchScale;
+        } else if (e.touches.length === 1) {
+          const now = Date.now();
+          if (now - lightboxState.lastTapTime < 280) {
+            resetLightboxTransform();
+            lightboxState.lastTapTime = 0;
+            return;
+          }
+          lightboxState.lastTapTime = now;
+          if (lightboxState.pinchScale > 1.01) {
+            lightboxState.dragging = true;
+            lightboxState.lastX = e.touches[0].clientX;
+            lightboxState.lastY = e.touches[0].clientY;
+          }
+        }
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && lightboxState.pinchDist) {
+          e.preventDefault();
+          const newDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          lightboxState.pinchScale = Math.max(1, Math.min(4, lightboxState.pinchStartScale * (newDist / lightboxState.pinchDist)));
+          applyLightboxPinchTransform();
+        } else if (e.touches.length === 1 && lightboxState.dragging && lightboxState.pinchScale > 1.01) {
+          e.preventDefault();
+          lightboxState.panX += e.touches[0].clientX - lightboxState.lastX;
+          lightboxState.panY += e.touches[0].clientY - lightboxState.lastY;
+          lightboxState.lastX = e.touches[0].clientX;
+          lightboxState.lastY = e.touches[0].clientY;
+          applyLightboxPinchTransform();
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchend', () => {
+        lightboxState.dragging = false;
+        lightboxState.pinchDist = null;
+      });
+    })();
+
     function openDetailModal(id) {
       const item = allItems.find(i => i.id === id);
       if (!item) return;
@@ -1560,6 +2065,8 @@
               <p class="text-xs text-volvo-muted mt-0.5">Locatie: <strong>${item.locatieCode || '-'}</strong> • ${days} dagen op voorraad</p>
             </div>
           </div>
+
+          ${renderDetailGalleryHTML(item.photos, item.id)}
 
           <!-- Technische Badges & Schade-alert -->
           <div class="flex flex-wrap gap-1.5">
@@ -2086,9 +2593,13 @@
      * 9. TOEVOEGEN / BEWERKEN FORMULIER & CSV EXPORT
      * =========================================================================
      */
+    const MAX_ITEM_PHOTOS = 5;
+    let draftPhotos = [];
+
     function openItemModal(editId = null, scannedPrefill = null) {
       const form = document.getElementById('item-form');
       form.reset();
+      draftPhotos = [];
 
       if (editId) {
         const item = allItems.find(i => i.id === editId);
@@ -2119,6 +2630,7 @@
         document.getElementById('form-voorraadwaarde').value = item.voorraadwaarde;
         document.getElementById('form-verkoopprijs').value = item.verkoopprijs || '';
         document.getElementById('form-opnameDatum').value = item.opnameDatum;
+        draftPhotos = Array.isArray(item.photos) ? item.photos.slice(0, MAX_ITEM_PHOTOS).map(p => ({ ...p })) : [];
       } else {
         document.getElementById('item-modal-title').textContent = 'Nieuw item toevoegen';
         document.getElementById('form-id').value = '';
@@ -2137,10 +2649,343 @@
         }
       }
 
+      renderFormPhotoList();
       updateFormPreview();
       setActiveMobileNav('toevoegen');
       openModal('item-modal');
     }
+
+    function compressImageFile(file, maxDim = 960, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          } catch (e) {
+            reject(e);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Afbeelding kon niet worden geladen'));
+        };
+        img.src = url;
+      });
+    }
+
+    async function handleFormPhotoSelect(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+
+      const remaining = MAX_ITEM_PHOTOS - draftPhotos.length;
+      if (remaining <= 0) {
+        showToast(`Maximaal ${MAX_ITEM_PHOTOS} foto's per artikel`);
+        return;
+      }
+
+      const toProcess = files.slice(0, remaining);
+      if (files.length > remaining) {
+        showToast(`Maximaal ${MAX_ITEM_PHOTOS} foto's toegestaan (${remaining} toegevoegd)`);
+      }
+
+      for (const file of toProcess) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          draftPhotos.push({
+            id: 'PH-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            dataUrl,
+            note: ''
+          });
+        } catch {
+          showToast('Een geselecteerde foto kon niet worden verwerkt.');
+        }
+      }
+      renderFormPhotoList();
+    }
+
+    function updateDraftPhotoNote(idx, value) {
+      if (draftPhotos[idx]) draftPhotos[idx].note = value;
+    }
+
+    function moveDraftPhoto(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= draftPhotos.length) return;
+      const [moved] = draftPhotos.splice(idx, 1);
+      draftPhotos.splice(target, 0, moved);
+      renderFormPhotoList();
+    }
+
+    function removeDraftPhoto(idx) {
+      draftPhotos.splice(idx, 1);
+      renderFormPhotoList();
+    }
+
+    function renderFormPhotoList() {
+      const countEl = document.getElementById('form-photo-count');
+      const actionsEl = document.getElementById('form-photo-actions');
+      const listEl = document.getElementById('form-photo-list');
+      if (!countEl || !actionsEl || !listEl) return;
+
+      countEl.textContent = `${draftPhotos.length} / ${MAX_ITEM_PHOTOS}`;
+      actionsEl.classList.toggle('hidden', draftPhotos.length >= MAX_ITEM_PHOTOS);
+
+      if (!draftPhotos.length) {
+        listEl.innerHTML = `<p class="text-xs text-volvo-muted text-center py-2">Nog geen foto's toegevoegd.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = draftPhotos.map((p, idx) => `
+        <div class="bg-white rounded-xl border border-volvo-line p-2.5 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="openPhotoEditor(${idx})" title="Tik om foto te bewerken / bij te snijden"
+              class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-volvo-line shrink-0 cursor-pointer group">
+              <img src="${p.dataUrl}" alt="Foto ${idx + 1}" class="w-full h-full object-cover">
+              <span class="absolute top-1 left-1 px-1.5 py-0.2 rounded bg-black/70 text-white text-[10px] font-bold">#${idx + 1}</span>
+            </button>
+
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-semibold text-volvo-slate">${idx === 0 ? 'Hoofdfoto' : `Foto ${idx + 1}`}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <button type="button" onclick="moveDraftPhoto(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Naar voren"
+                  class="min-w-[36px] min-h-[36px] px-2 rounded-lg border border-volvo-line bg-volvo-canvas text-volvo-slate disabled:opacity-35 hover:bg-gray-100 text-xs font-bold cursor-pointer">
+                  ↑
+                </button>
+                <button type="button" onclick="moveDraftPhoto(${idx}, 1)" ${idx === draftPhotos.length - 1 ? 'disabled' : ''} title="Naar achteren"
+                  class="min-w-[36px] min-h-[36px] px-2 rounded-lg border border-volvo-line bg-volvo-canvas text-volvo-slate disabled:opacity-35 hover:bg-gray-100 text-xs font-bold cursor-pointer">
+                  ↓
+                </button>
+                <button type="button" onclick="openPhotoEditor(${idx})"
+                  class="min-h-[36px] px-2.5 rounded-lg bg-volvo-ice border border-volvo-navy/20 text-volvo-navy text-[11px] font-semibold hover:bg-blue-100/70 cursor-pointer">
+                  Bijsnijden / Zoom
+                </button>
+                <button type="button" onclick="removeDraftPhoto(${idx})" title="Verwijder foto"
+                  class="min-w-[36px] min-h-[36px] px-2 rounded-lg bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 text-xs font-bold cursor-pointer">
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <input type="text" value="${escapeHtml(p.note || '')}" maxlength="120"
+            oninput="updateDraftPhotoNote(${idx}, this.value)"
+            placeholder="Opmerking (bijv. Zie hier schade stoeprand)"
+            class="w-full min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-volvo-line bg-volvo-canvas focus:bg-white focus:outline-none focus:ring-2 focus:ring-volvo-navy">
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9A. INTERACTIEVE FOTO BEWERKER (CROPPEN, INZOOMEN, DRAAIEN, TOUCH & MUIS)
+    // =========================================================================
+    let photoEditorState = {
+      index: -1,
+      img: null,
+      zoom: 1,
+      rotation: 0,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      pinchDist: null
+    };
+
+    function openPhotoEditor(idx) {
+      const photo = draftPhotos[idx];
+      if (!photo) return;
+
+      const img = new Image();
+      img.onload = () => {
+        photoEditorState = {
+          index: idx,
+          img,
+          zoom: 1,
+          rotation: 0,
+          offsetX: 0,
+          offsetY: 0,
+          dragging: false,
+          lastX: 0,
+          lastY: 0,
+          pinchDist: null
+        };
+        document.getElementById('photo-editor-zoom').value = '1';
+        document.getElementById('photo-editor-zoom-label').textContent = '1.0x';
+        document.getElementById('photo-editor-note').value = photo.note || '';
+        openModal('photo-editor-modal');
+        requestAnimationFrame(drawPhotoEditorCanvas);
+      };
+      img.src = photo.dataUrl;
+    }
+
+    function closePhotoEditor() {
+      closeModal('photo-editor-modal');
+    }
+
+    function updatePhotoEditorZoom(val) {
+      photoEditorState.zoom = Math.max(1, Math.min(4, parseFloat(val) || 1));
+      document.getElementById('photo-editor-zoom-label').textContent = `${photoEditorState.zoom.toFixed(1)}x`;
+      drawPhotoEditorCanvas();
+    }
+
+    function rotatePhotoEditor() {
+      photoEditorState.rotation = (photoEditorState.rotation + 90) % 360;
+      photoEditorState.offsetX = 0;
+      photoEditorState.offsetY = 0;
+      drawPhotoEditorCanvas();
+    }
+
+    function resetPhotoEditorTransform() {
+      photoEditorState.zoom = 1;
+      photoEditorState.rotation = 0;
+      photoEditorState.offsetX = 0;
+      photoEditorState.offsetY = 0;
+      document.getElementById('photo-editor-zoom').value = '1';
+      document.getElementById('photo-editor-zoom-label').textContent = '1.0x';
+      drawPhotoEditorCanvas();
+    }
+
+    function drawPhotoEditorCanvas() {
+      const canvas = document.getElementById('photo-editor-canvas');
+      const { img, zoom, rotation, offsetX, offsetY } = photoEditorState;
+      if (!canvas || !img) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const targetW = Math.max(320, Math.round(rect.width || 480));
+      const targetH = Math.max(240, Math.round(rect.height || 360));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, 0, targetW, targetH);
+
+      const isQuarterTurn = rotation % 180 !== 0;
+      const srcW = isQuarterTurn ? img.height : img.width;
+      const srcH = isQuarterTurn ? img.width : img.height;
+      const baseScale = Math.max(targetW / srcW, targetH / srcH);
+      const scale = baseScale * zoom;
+
+      const maxPanX = Math.max(0, (srcW * scale - targetW) / 2);
+      const maxPanY = Math.max(0, (srcH * scale - targetH) / 2);
+      photoEditorState.offsetX = Math.max(-maxPanX, Math.min(maxPanX, offsetX));
+      photoEditorState.offsetY = Math.max(-maxPanY, Math.min(maxPanY, offsetY));
+
+      ctx.save();
+      ctx.translate(targetW / 2 + photoEditorState.offsetX, targetH / 2 + photoEditorState.offsetY);
+      ctx.rotate((rotation * Math.PI) / 180);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      ctx.restore();
+    }
+
+    function savePhotoEditor() {
+      const { index, img, zoom, rotation, offsetX, offsetY } = photoEditorState;
+      const previewCanvas = document.getElementById('photo-editor-canvas');
+      if (index < 0 || !img || !previewCanvas) return;
+
+      const outW = 960;
+      const outH = 720;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = outW;
+      outCanvas.height = outH;
+      const ctx = outCanvas.getContext('2d');
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, 0, outW, outH);
+
+      const isQuarterTurn = rotation % 180 !== 0;
+      const srcW = isQuarterTurn ? img.height : img.width;
+      const srcH = isQuarterTurn ? img.width : img.height;
+      const baseScale = Math.max(outW / srcW, outH / srcH);
+      const scale = baseScale * zoom;
+      const ratioX = outW / (previewCanvas.width || outW);
+      const ratioY = outH / (previewCanvas.height || outH);
+
+      ctx.save();
+      ctx.translate(outW / 2 + offsetX * ratioX, outH / 2 + offsetY * ratioY);
+      ctx.rotate((rotation * Math.PI) / 180);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      ctx.restore();
+
+      draftPhotos[index].dataUrl = outCanvas.toDataURL('image/jpeg', 0.8);
+      draftPhotos[index].note = document.getElementById('photo-editor-note').value.trim();
+      closePhotoEditor();
+      renderFormPhotoList();
+      showToast('Foto bijgewerkt');
+    }
+
+    (function initPhotoEditorGestures() {
+      const canvas = document.getElementById('photo-editor-canvas');
+      if (!canvas) return;
+
+      canvas.addEventListener('mousedown', e => {
+        photoEditorState.dragging = true;
+        photoEditorState.lastX = e.clientX;
+        photoEditorState.lastY = e.clientY;
+      });
+      window.addEventListener('mousemove', e => {
+        if (!photoEditorState.dragging) return;
+        photoEditorState.offsetX += e.clientX - photoEditorState.lastX;
+        photoEditorState.offsetY += e.clientY - photoEditorState.lastY;
+        photoEditorState.lastX = e.clientX;
+        photoEditorState.lastY = e.clientY;
+        drawPhotoEditorCanvas();
+      });
+      window.addEventListener('mouseup', () => { photoEditorState.dragging = false; });
+
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          photoEditorState.dragging = true;
+          photoEditorState.lastX = e.touches[0].clientX;
+          photoEditorState.lastY = e.touches[0].clientY;
+          photoEditorState.pinchDist = null;
+        } else if (e.touches.length === 2) {
+          photoEditorState.dragging = false;
+          photoEditorState.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && photoEditorState.dragging) {
+          e.preventDefault();
+          photoEditorState.offsetX += e.touches[0].clientX - photoEditorState.lastX;
+          photoEditorState.offsetY += e.touches[0].clientY - photoEditorState.lastY;
+          photoEditorState.lastX = e.touches[0].clientX;
+          photoEditorState.lastY = e.touches[0].clientY;
+          drawPhotoEditorCanvas();
+        } else if (e.touches.length === 2 && photoEditorState.pinchDist) {
+          e.preventDefault();
+          const newDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const nextZoom = Math.max(1, Math.min(4, photoEditorState.zoom * (newDist / photoEditorState.pinchDist)));
+          photoEditorState.pinchDist = newDist;
+          document.getElementById('photo-editor-zoom').value = nextZoom.toFixed(2);
+          updatePhotoEditorZoom(nextZoom);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', () => {
+        photoEditorState.dragging = false;
+        photoEditorState.pinchDist = null;
+      });
+    })();
 
     function updateFormPreview() {
       const avg = ((
@@ -2184,7 +3029,8 @@
         },
         voorraadwaarde,
         verkoopprijs: verkoopRaw ? parseFloat(verkoopRaw) : null,
-        opnameDatum: document.getElementById('form-opnameDatum').value
+        opnameDatum: document.getElementById('form-opnameDatum').value,
+        photos: draftPhotos.slice(0, MAX_ITEM_PHOTOS).map(p => ({ ...p }))
       };
 
       if (id) {
