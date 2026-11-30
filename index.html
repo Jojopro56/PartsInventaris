@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Parts Inventaris | Volvo Rutten</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            volvo: {
+              navy: '#003057',
+              navyHover: '#002240',
+              ice: '#F0F5FA',
+              slate: '#0F172A',
+              muted: '#64748B',
+              surface: '#FFFFFF',
+              canvas: '#F8FAFC',
+              line: '#E2E8F0'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    input[type="range"] {
+      accent-color: #003057;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.2s ease-out forwards;
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .animate-slide-right {
+      animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes scanLine {
+      0%, 100% { top: 15%; }
+      50% { top: 82%; }
+    }
+    .scanner-laser {
+      animation: scanLine 2.2s ease-in-out infinite;
+    }
+
+    /* Print-styling uitsluitend voor het Bode-label */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #bode-label-print-area, #bode-label-print-area * {
+        visibility: visible;
+      }
+      #bode-label-print-area {
+        position: fixed;
+        inset: 0;
+        background: white;
+        padding: 24px;
+        z-index: 9999;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- 1. INLOGSCHERM (AuthService - Klaar voor Firebase Authentication)     -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-volvo-canvas">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-volvo-line shadow-sm p-6 sm:p-8 space-y-6 animate-fade-up">
+      
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-volvo-navy text-white flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="8"/>
+            <line x1="17.65" y1="6.35" x2="21" y2="3"/>
+            <polyline points="16 3 21 3 21 8"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </div>
+        <div class="text-[11px] font-bold tracking-[0.2em] uppercase text-volvo-navy pt-1">Volvo Rutten</div>
+        <h1 class="text-xl font-bold text-volvo-slate tracking-tight">Parts Inventaris</h1>
+        <p class="text-sm text-volvo-muted">Echt • Venlo • Boxmeer</p>
+      </div>
+
+      <!-- Snelle 1-klik vestigingslogin -->
+      <div class="space-y-2">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-volvo-muted text-center">Kies je vestiging (Direct inloggen)</span>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" onclick="quickDemoLogin('Echt')"
+            class="min-h-[48px] py-2 px-3 rounded-xl border border-volvo-line bg-volvo-canvas hover:bg-volvo-ice hover:border-volvo-navy/40 text-xs font-semibold text-volvo-slate transition cursor-pointer flex flex-col items-center justify-center">
+            <span>Echt</span>
+            <span class="text-[10px] font-normal text-volvo-muted">Parts</span>
+          </button>
+          <button type="button" onclick="quickDemoLogin('Venlo')"
+            class="min-h-[48px] py-2 px-3 rounded-xl border border-volvo-line bg-volvo-canvas hover:bg-volvo-ice hover:border-volvo-navy/40 text-xs font-semibold text-volvo-slate transition cursor-pointer flex flex-col items-center justify-center">
+            <span>Venlo</span>
+            <span class="text-[10px] font-normal text-volvo-muted">Parts</span>
+          </button>
+          <button type="button" onclick="quickDemoLogin('Boxmeer')"
+            class="min-h-[48px] py-2 px-3 rounded-xl border border-volvo-line bg-volvo-canvas hover:bg-volvo-ice hover:border-volvo-navy/40 text-xs font-semibold text-volvo-slate transition cursor-pointer flex flex-col items-center justify-center">
+            <span>Boxmeer</span>
+            <span class="text-[10px] font-normal text-volvo-muted">Parts</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative flex items-center py-1">
+        <div class="flex-grow border-t border-volvo-line"></div>
+        <span class="shrink mx-3 text-xs text-volvo-muted">of met account</span>
+        <div class="flex-grow border-t border-volvo-line"></div>
+      </div>
+
+      <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label for="login-email" class="block text-xs font-semibold text-volvo-slate mb-1.5">Vestigings e-mail</label>
+          <input type="email" id="login-email" required placeholder="parts.venlo@volvorutten.nl"
+            class="w-full min-h-[44px] px-3.5 py-2 text-sm rounded-xl border border-volvo-line focus:outline-none focus:ring-2 focus:ring-volvo-navy">
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-volvo-slate mb-1.5">Wachtwoord</label>
+          <input type="password" id="login-password" required value="rutten2026"
+            class="w-full min-h-[44px] px-3.5 py-2 text-sm rounded-xl border border-volvo-line focus:outline-none focus:ring-2 focus:ring-volvo-navy">
+        </div>
+        <p id="login-error" class="text-xs text-red-600 hidden"></p>
+        <button type="submit"
+          class="w-full min-h-[46px] py-2.5 px-4 rounded-xl bg-volvo-navy hover:bg-volvo-navyHover text-white text-sm font-semibold transition cursor-pointer">
+          Inloggen op Parts Inventaris
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. HOOFDAPPLICATIE: PARTS INVENTARIS                                  -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col pb-24 md:pb-10">
+
+    <!-- RUSTIGE SCANDINAVISCHE HEADER -->
+    <header class="bg-white border-b border-volvo-line sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-volvo-navy text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="8"/>
+              <line x1="17.65" y1="6.35" x2="21" y2="3"/>
+              <polyline points="16 3 21 3 21 8"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-bold text-volvo-slate leading-tight truncate">Parts Inventaris</h1>
+            <p class="text-[11px] text-volvo-muted truncate">Volvo Rutten • Echt • Venlo • Boxmeer</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- Parts Scanner knop (Desktop) -->
+          <button onclick="openScannerModal()"
+            class="hidden md:inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-volvo-ice text-volvo-navy hover:bg-blue-100/80 border border-volvo-navy/15 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/>
+            </svg>
+            <span>Parts Scanner</span>
+          </button>
+
+          <!-- Nieuw item knop (Desktop) -->
+          <button onclick="openItemModal()"
+            class="hidden md:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-volvo-navy text-white hover:bg-volvo-navyHover transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>Nieuw item</span>
+          </button>
+
+          <!-- CSV Export (Desktop) -->
+          <button onclick="exportToCSV()" title="Exporteer selectie naar Excel (CSV)"
+            class="hidden lg:inline-flex items-center justify-center w-10 h-10 rounded-xl border border-volvo-line text-volvo-muted hover:text-volvo-slate hover:bg-gray-50 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+          </button>
+
+          <div class="h-6 w-px bg-volvo-line hidden md:block mx-0.5"></div>
+
+          <!-- Actieve vestiging + Uitloggen -->
+          <div class="flex items-center gap-2 bg-volvo-canvas border border-volvo-line rounded-xl pl-3 pr-1.5 py-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="header-branch-name" class="text-xs font-semibold text-volvo-slate">Venlo</span>
+            </div>
+            <button onclick="logoutUser()" title="Uitloggen"
+              class="p-1.5 rounded-lg text-volvo-muted hover:text-red-600 hover:bg-white transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+      <!-- COMPACTE PARTSMANAGER KPI-STRIP (3 kerncijfers, klikbaar als snelfilter) -->
+      <section aria-label="Voorraad kerncijfers" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        
+        <!-- 1. Totale Voorraadwaarde -->
+        <div onclick="resetAllFilters()" class="bg-white rounded-2xl border border-volvo-line p-4 sm:p-5 cursor-pointer hover:border-volvo-navy/30 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-volvo-muted">Totale voorraadwaarde</span>
+            <span id="kpi-total-items" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-volvo-ice text-volvo-navy">0 items</span>
+          </div>
+          <div id="kpi-total-val" class="text-xl sm:text-2xl font-bold text-volvo-slate mt-1.5 tracking-tight">€ 0</div>
+          <div id="kpi-branch-breakdown" class="text-[11px] text-volvo-muted mt-1 truncate">Echt € 0 • Venlo € 0 • Boxmeer € 0</div>
+        </div>
+
+        <!-- 2. Beschikbaar bij collega-vestigingen ("Weg te plukken") -->
+        <div onclick="toggleOtherBranchesFilter()" id="kpi-card-others" class="bg-white rounded-2xl border border-volvo-line p-4 sm:p-5 cursor-pointer hover:border-volvo-navy/30 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-volvo-muted">Direct weg te plukken</span>
+            <span id="kpi-others-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">0 sets</span>
+          </div>
+          <div id="kpi-others-val" class="text-xl sm:text-2xl font-bold text-volvo-slate mt-1.5 tracking-tight">€ 0</div>
+          <div id="kpi-others-sub" class="text-[11px] text-volvo-navy font-medium mt-1">Voorraad bij collega-vestigingen</div>
+        </div>
+
+        <!-- 3. Langstaanders (> 90 dagen) -->
+        <div onclick="toggleStaleFilter()" id="kpi-card-stale" class="bg-white rounded-2xl border border-volvo-line p-4 sm:p-5 cursor-pointer hover:border-volvo-navy/30 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-volvo-muted">Langstaanders (&gt; 90 dgn)</span>
+            <span id="kpi-stale-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">0 items</span>
+          </div>
+          <div id="kpi-stale-val" class="text-xl sm:text-2xl font-bold text-volvo-slate mt-1.5 tracking-tight">€ 0</div>
+          <div class="text-[11px] text-volvo-muted mt-1">Prioriteit voor afbouw voorraadwaarde</div>
+        </div>
+      </section>
+
+      <!-- ZOEK- & SNELFILTERBALK -->
+      <section aria-label="Zoeken en filteren" class="space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          
+          <!-- Zoekveld -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-volvo-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" id="search-input" oninput="applyFilters()"
+              placeholder="Zoek op onderdeelnummer, velgnaam, maat (235/55 R19), model of merk..."
+              class="w-full min-h-[44px] pl-10 pr-9 py-2.5 text-sm bg-white rounded-xl border border-volvo-line focus:outline-none focus:ring-2 focus:ring-volvo-navy">
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-volvo-muted hover:text-volvo-slate p-1 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Knoppen rechts: Filters Drawer + Weergave Switch -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openFilterDrawer()"
+              class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-volvo-line hover:border-volvo-navy/40 text-sm font-medium text-volvo-slate transition cursor-pointer">
+              <svg class="w-4 h-4 text-volvo-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+              </svg>
+              <span>Filters</span>
+              <span id="active-filter-badge" class="hidden px-1.5 py-0.2 text-xs font-bold rounded-full bg-volvo-navy text-white">0</span>
+            </button>
+
+            <div class="inline-flex rounded-xl border border-volvo-line bg-white p-1 min-h-[44px]">
+              <button onclick="setViewMode('cards')" id="btn-view-cards" title="Kaartweergave"
+                class="px-3 rounded-lg flex items-center justify-center bg-volvo-ice text-volvo-navy transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+              </button>
+              <button onclick="setViewMode('table')" id="btn-view-table" title="Tabelweergave"
+                class="px-3 rounded-lg flex items-center justify-center text-volvo-muted hover:text-volvo-slate transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                  <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categorie Pills (Alle 6 groepen + Alles) -->
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="category-pills">
+            <button onclick="setCategoryPill('all')" data-cat="all"
+              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-volvo-navy text-white whitespace-nowrap transition cursor-pointer">
+              Alles
+            </button>
+            <button onclick="setCategoryPill('Nieuwe wintersets')" data-cat="Nieuwe wintersets"
+              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
+              Nieuwe wintersets
+            </button>
+            <button onclick="setCategoryPill('Nieuwe zomersets')" data-cat="Nieuwe zomersets"
+              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
+              Nieuwe zomersets
+            </button>
+            <button onclick="setCategoryPill('Gebruikte wintersets')" data-cat="Gebruikte wintersets"
+              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
+              Gebruikte wintersets
+            </button>
+            <button onclick="setCategoryPill('Gebruikte zomersets')" data-cat="Gebruikte zomersets"
+              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
+              Gebruikte zomersets
+            </button>
+            <button onclick="setCategoryPill('Nieuwe banden')" data-cat="Nieuwe banden"
+              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
+              Nieuwe banden
+            </button>
+            <button onclick="setCategoryPill('Gebruikte banden')" data-cat="Gebruikte banden"
+              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
+              Gebruikte banden
+            </button>
+          </div>
+
+          <span id="results-count-label" class="text-xs text-volvo-muted whitespace-nowrap hidden sm:inline">0 resultaten</span>
+        </div>
+      </section>
+
+      <!-- OVERZICHT VAN DE VOORRAAD -->
+      <section id="inventory-grid" aria-label="Voorraadlijst">
+        <!-- Gevuld via JS -->
+      </section>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- MOBIELE STICKY ONDERSTE NAVIGATIEBALK (4 duimknoppen)               -->
+    <!-- =================================================================== -->
+    <nav aria-label="Mobiele navigatie" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-volvo-line z-30 px-2 py-2">
+      <div class="grid grid-cols-4 items-center gap-1 max-w-md mx-auto">
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+          class="min-h-[46px] flex flex-col items-center justify-center rounded-xl text-volvo-navy font-semibold text-[11px] gap-0.5 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Voorraad</span>
+        </button>
+
+        <button onclick="openScannerModal()"
+          class="min-h-[46px] flex flex-col items-center justify-center rounded-xl bg-volvo-navy text-white font-semibold text-[11px] gap-0.5 shadow-xs active:scale-95 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/>
+          </svg>
+          <span>Scannen</span>
+        </button>
+
+        <button onclick="openItemModal()"
+          class="min-h-[46px] flex flex-col items-center justify-center rounded-xl text-volvo-slate hover:text-volvo-navy font-semibold text-[11px] gap-0.5 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>Toevoegen</span>
+        </button>
+
+        <button onclick="openFilterDrawer()"
+          class="min-h-[46px] flex flex-col items-center justify-center rounded-xl text-volvo-slate hover:text-volvo-navy font-semibold text-[11px] gap-0.5 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+          </svg>
+          <span>Filters</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER FILTER DRAWER (Partsmanager filters)                       -->
+  <!-- ===================================================================== -->
+  <div id="filter-drawer-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden" onclick="closeFilterDrawer()"></div>
+  <aside id="filter-drawer" class="fixed inset-y-0 right-0 w-full max-w-sm bg-white shadow-2xl border-l border-volvo-line z-50 hidden flex-col animate-slide-right">
+    <div class="px-6 py-4 border-b border-volvo-line flex items-center justify-between">
+      <h2 class="text-base font-bold text-volvo-slate">Filters &amp; Sortering</h2>
+      <button onclick="closeFilterDrawer()" class="p-2 rounded-xl text-volvo-muted hover:bg-gray-100 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-6 space-y-5 overflow-y-auto flex-1">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-volvo-muted mb-2">Vestiging</label>
+        <select id="drawer-branch" onchange="applyFilters()" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white">
+          <option value="">Alle vestigingen (Echt, Venlo, Boxmeer)</option>
+          <option value="Echt">Echt</option>
+          <option value="Venlo">Venlo</option>
+          <option value="Boxmeer">Boxmeer</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-volvo-muted mb-2">Model Volvo</label>
+        <select id="drawer-model" onchange="applyFilters()" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white">
+          <option value="">Alle modellen</option>
+          <option value="EX30">EX30</option>
+          <option value="EX40">EX40</option>
+          <option value="XC40">XC40</option>
+          <option value="C40">C40</option>
+          <option value="XC60">XC60</option>
+          <option value="XC90">XC90</option>
+          <option value="V60">V60</option>
+          <option value="V90">V90</option>
+          <option value="S60">S60</option>
+          <option value="S90">S90</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-volvo-muted mb-2">Inch grootte velg</label>
+        <select id="drawer-inch" onchange="applyFilters()" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white">
+          <option value="">Alle inch-maten</option>
+          <option value='17"'>17"</option>
+          <option value='18"'>18"</option>
+          <option value='19"'>19"</option>
+          <option value='20"'>20"</option>
+          <option value='21"'>21"</option>
+          <option value='22"'>22"</option>
+          <option value="N.v.t.">Losse banden (N.v.t.)</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-semibold uppercase tracking-wider text-volvo-muted">Minimale profieldiepte</label>
+          <span id="drawer-tread-label" class="text-xs font-bold text-volvo-navy">0.0 mm</span>
+        </div>
+        <input type="range" id="drawer-tread" min="0" max="8" step="0.5" value="0" oninput="applyFilters()" class="w-full h-2 bg-gray-200 rounded-lg cursor-pointer">
+      </div>
+
+      <!-- Praktische Partsmanager Toggles -->
+      <div class="space-y-3 pt-2 border-t border-volvo-line">
+        <label class="flex items-center justify-between cursor-pointer min-h-[36px]">
+          <span class="text-sm font-medium text-volvo-slate">Alleen direct beschikbaar</span>
+          <input type="checkbox" id="drawer-only-available" onchange="applyFilters()" class="w-5 h-5 rounded accent-volvo-navy cursor-pointer">
+        </label>
+        <label class="flex items-center justify-between cursor-pointer min-h-[36px]">
+          <span class="text-sm font-medium text-volvo-slate">Alleen andere vestigingen</span>
+          <input type="checkbox" id="drawer-only-others" onchange="applyFilters()" class="w-5 h-5 rounded accent-volvo-navy cursor-pointer">
+        </label>
+        <label class="flex items-center justify-between cursor-pointer min-h-[36px]">
+          <span class="text-sm font-medium text-volvo-slate">Alleen complete sets (4 stuks)</span>
+          <input type="checkbox" id="drawer-only-set4" onchange="applyFilters()" class="w-5 h-5 rounded accent-volvo-navy cursor-pointer">
+        </label>
+        <label class="flex items-center justify-between cursor-pointer min-h-[36px]">
+          <span class="text-sm font-medium text-volvo-slate">Geschikt voor T8 / Recharge</span>
+          <input type="checkbox" id="drawer-only-t8" onchange="applyFilters()" class="w-5 h-5 rounded accent-volvo-navy cursor-pointer">
+        </label>
+        <label class="flex items-center justify-between cursor-pointer min-h-[36px]">
+          <span class="text-sm font-medium text-volvo-slate">Alleen langstaanders (&gt; 90 dagen)</span>
+          <input type="checkbox" id="drawer-only-stale" onchange="applyFilters()" class="w-5 h-5 rounded accent-volvo-navy cursor-pointer">
+        </label>
+      </div>
+
+      <div class="pt-2 border-t border-volvo-line">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-volvo-muted mb-2">Sorteren op</label>
+        <select id="drawer-sort" onchange="applyFilters()" class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white">
+          <option value="value-desc">Hoogste voorraadwaarde</option>
+          <option value="age-desc">Langst op voorraad</option>
+          <option value="tread-desc">Hoogste profieldiepte</option>
+          <option value="newest">Nieuwste opname</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-volvo-line bg-volvo-canvas flex items-center gap-3">
+      <button onclick="resetAllFilters()" class="flex-1 min-h-[44px] py-2 px-4 rounded-xl border border-volvo-line bg-white text-sm font-medium text-volvo-slate hover:bg-gray-50 cursor-pointer">
+        Wis filters
+      </button>
+      <button onclick="closeFilterDrawer()" class="flex-1 min-h-[44px] py-2 px-4 rounded-xl bg-volvo-navy text-white text-sm font-semibold hover:bg-volvo-navyHover cursor-pointer">
+        Toon resultaten
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- PARTS SCANNER MODAL                                                   -->
+  <!-- ===================================================================== -->
+  <div id="scanner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up max-h-[92vh] flex flex-col">
+      
+      <div class="px-5 py-4 border-b border-volvo-line flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-volvo-ice text-volvo-navy flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/>
+            </svg>
+          </span>
+          <div>
+            <h3 class="text-sm font-bold text-volvo-slate">Parts Scanner</h3>
+            <p class="text-[11px] text-volvo-muted">Scan velg-barcode, onderdeelnummer of bandenlabel</p>
+          </div>
+        </div>
+        <button onclick="closeScannerModal()" class="p-2 rounded-xl text-volvo-muted hover:bg-gray-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- Cameravenster -->
+        <div class="relative rounded-2xl bg-slate-900 aspect-video overflow-hidden flex items-center justify-center border border-slate-800">
+          <video id="scanner-video" class="w-full h-full object-cover hidden" playsinline muted></video>
+          <div id="scanner-overlay" class="hidden absolute inset-0 pointer-events-none">
+            <div class="absolute inset-6 border-2 border-white/40 rounded-xl"></div>
+            <div class="scanner-laser absolute left-8 right-8 h-0.5 bg-emerald-400 shadow-[0_0_8px_#34D399]"></div>
+          </div>
+          <div id="scanner-status-box" class="p-5 text-center space-y-2 max-w-xs">
+            <svg class="w-8 h-8 text-slate-400 mx-auto" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
+            <p id="scanner-status-text" class="text-xs text-slate-300">Camera wordt voorbereid...</p>
+          </div>
+        </div>
+
+        <!-- Handmatige onderdeelnummer invoer + Test-simulaties -->
+        <div class="space-y-2.5 bg-volvo-canvas p-3.5 rounded-xl border border-volvo-line">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-volvo-muted">8-cijferig Volvo onderdeelnummer / EAN</label>
+          <div class="flex gap-2">
+            <input type="text" id="manual-part-input" placeholder="Bijv. 32209356" maxlength="15"
+              onkeydown="if(event.key==='Enter'){ processScannedCode(this.value); }"
+              class="flex-1 min-h-[44px] px-3.5 py-2 text-sm font-mono bg-white rounded-xl border border-volvo-line focus:outline-none focus:ring-2 focus:ring-volvo-navy">
+            <button type="button" onclick="processScannedCode(document.getElementById('manual-part-input').value)"
+              class="min-h-[44px] px-4 rounded-xl bg-volvo-navy text-white text-xs font-semibold hover:bg-volvo-navyHover cursor-pointer">
+              Zoek
+            </button>
+          </div>
+
+          <div class="pt-1 flex flex-wrap items-center gap-2">
+            <span class="text-[11px] text-volvo-muted">Simuleer scan:</span>
+            <button type="button" onclick="processScannedCode('32209356')"
+              class="px-2.5 py-1.5 rounded-lg bg-white border border-volvo-line hover:border-volvo-navy text-[11px] font-medium text-volvo-slate cursor-pointer">
+              #32209356 (XC60 19")
+            </button>
+            <button type="button" onclick="processScannedCode('80001842')"
+              class="px-2.5 py-1.5 rounded-lg bg-white border border-volvo-line hover:border-volvo-navy text-[11px] font-medium text-volvo-slate cursor-pointer">
+              #80001842 (EX30 20")
+            </button>
+          </div>
+        </div>
+
+        <!-- Resultaatkaart -->
+        <div id="scan-result-card" class="hidden p-4 rounded-2xl bg-volvo-ice border border-volvo-navy/20 space-y-3 animate-fade-up">
+          <div>
+            <span id="scan-result-badge" class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-volvo-navy text-white mb-1">Volvo Onderdeel Herkend</span>
+            <h4 id="scan-result-title" class="text-sm font-bold text-volvo-slate">5-Double Spoke Black Diamond Cut</h4>
+            <p id="scan-result-sub" class="text-xs text-volvo-muted mt-0.5">Code: #32209356 • XC60 • 19"</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="searchScannedInInventory()"
+              class="min-h-[44px] py-2 px-3 rounded-xl bg-white border border-volvo-navy text-volvo-navy text-xs font-semibold hover:bg-blue-50 transition cursor-pointer">
+              Toon in voorraad
+            </button>
+            <button type="button" onclick="addScannedToInventory()"
+              class="min-h-[44px] py-2 px-3 rounded-xl bg-volvo-navy text-white text-xs font-semibold hover:bg-volvo-navyHover transition cursor-pointer">
+              + Toevoegen aan voorraad
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DETAIL MODAL (Partsmanager werkblad per set/band)                     -->
+  <!-- ===================================================================== -->
+  <div id="detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="detail-modal-content" class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up max-h-[92vh] flex flex-col">
+      <!-- Gevuld via JS -->
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BODE-LABEL / PAKBON MODAL (Voor interne transportdienst)              -->
+  <!-- ===================================================================== -->
+  <div id="bode-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up">
+      <div class="px-5 py-3.5 border-b border-volvo-line flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-volvo-navy">Interne Transportbon / Bode-label</span>
+        <button onclick="closeModal('bode-modal')" class="p-1.5 rounded-lg text-volvo-muted hover:bg-gray-100 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="bode-label-print-area" class="p-6 space-y-4">
+        <!-- Gevuld via JS -->
+      </div>
+      <div class="px-5 py-3.5 bg-volvo-canvas border-t border-volvo-line flex gap-2.5">
+        <button onclick="closeModal('bode-modal')" class="flex-1 min-h-[42px] rounded-xl border border-volvo-line bg-white text-xs font-semibold text-volvo-slate cursor-pointer">
+          Sluiten
+        </button>
+        <button onclick="window.print()" class="flex-1 min-h-[42px] rounded-xl bg-volvo-navy text-white text-xs font-semibold hover:bg-volvo-navyHover cursor-pointer">
+          Print Bode-label
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOEVOEGEN / BEWERKEN MODAL                                            -->
+  <!-- ===================================================================== -->
+  <div id="item-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-volvo-line flex items-center justify-between">
+        <h3 id="item-modal-title" class="font-bold text-base text-volvo-slate">Nieuw item toevoegen</h3>
+        <button onclick="closeModal('item-modal')" class="p-2 rounded-xl text-volvo-muted hover:bg-gray-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="item-form" onsubmit="handleItemFormSubmit(event)" class="p-6 space-y-4 overflow-y-auto flex-1">
+        <input type="hidden" id="form-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Vestiging *</label>
+            <select id="form-vestiging" required class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white">
+              <option value="Echt">Echt</option>
+              <option value="Venlo">Venlo</option>
+              <option value="Boxmeer">Boxmeer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Hoofdgroep *</label>
+            <select id="form-hoofdgroep" required class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white">
+              <option value="Nieuwe wintersets">Nieuwe wintersets</option>
+              <option value="Nieuwe zomersets">Nieuwe zomersets</option>
+              <option value="Gebruikte wintersets">Gebruikte wintersets</option>
+              <option value="Gebruikte zomersets">Gebruikte zomersets</option>
+              <option value="Nieuwe banden">Nieuwe banden</option>
+              <option value="Gebruikte banden">Gebruikte banden</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Aantal stuks *</label>
+            <select id="form-aantalStuks" required class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white">
+              <option value="4" selected>4 stuks (Complete set)</option>
+              <option value="2">2 stuks (Paar / As)</option>
+              <option value="1">1 stuk (Enkel wiel/band)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Model Volvo *</label>
+            <select id="form-model" required class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white">
+              <option value="EX30">EX30</option>
+              <option value="EX40">EX40</option>
+              <option value="XC40">XC40</option>
+              <option value="C40">C40</option>
+              <option value="XC60" selected>XC60</option>
+              <option value="XC90">XC90</option>
+              <option value="V60">V60</option>
+              <option value="V90">V90</option>
+              <option value="S60">S60</option>
+              <option value="S90">S90</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Inch velg *</label>
+            <select id="form-inch" required class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white">
+              <option value='17"'>17"</option>
+              <option value='18"'>18"</option>
+              <option value='19"' selected>19"</option>
+              <option value='20"'>20"</option>
+              <option value='21"'>21"</option>
+              <option value='22"'>22"</option>
+              <option value="N.v.t.">N.v.t. (Losse banden)</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Magazijnlocatie</label>
+            <input type="text" id="form-locatie" placeholder="Bijv. Rek B-04"
+              class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Type velg / Benaming *</label>
+            <input type="text" id="form-velgNaam" required placeholder="Bijv. 5-Double Spoke Black Diamond Cut"
+              class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Onderdeelnummer *</label>
+            <input type="text" id="form-onderdeelnummer" required placeholder="32209356"
+              class="w-full min-h-[44px] px-3 py-2 text-sm font-mono rounded-xl border border-volvo-line">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Merk band *</label>
+            <select id="form-merkBand" required class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line bg-white">
+              <option value="Michelin">Michelin</option>
+              <option value="Continental">Continental</option>
+              <option value="Pirelli">Pirelli</option>
+              <option value="Nokian">Nokian</option>
+              <option value="Bridgestone">Bridgestone</option>
+              <option value="Goodyear">Goodyear</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Bandenmaat *</label>
+            <input type="text" id="form-bandenmaat" required placeholder="235/55 R19"
+              class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">DOT-code</label>
+            <input type="text" id="form-dot" placeholder="Bijv. 2825"
+              class="w-full min-h-[44px] px-3 py-2 text-sm font-mono rounded-xl border border-volvo-line">
+          </div>
+        </div>
+
+        <!-- Technische & Fysieke Staat -->
+        <div class="p-3.5 rounded-xl bg-volvo-canvas border border-volvo-line space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-volvo-slate mb-1">Uiterlijke conditie</label>
+              <select id="form-conditie" class="w-full min-h-[40px] px-3 py-1.5 text-sm rounded-lg border border-volvo-line bg-white">
+                <option value="Nieuw">Nieuw (Ongebruikt)</option>
+                <option value="Als nieuw">Als nieuw (Schadevrij)</option>
+                <option value="Lichte gebruikssporen">Lichte gebruikssporen</option>
+                <option value="Stoeprandschade">Stoeprandschade (zie notitie)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-volvo-slate mb-1">Schade- / Bijzonderhedennotitie</label>
+              <input type="text" id="form-schadeNotitie" placeholder="Bijv. Lichte kras op RV velgrand"
+                class="w-full min-h-[40px] px-3 py-1.5 text-sm rounded-lg border border-volvo-line bg-white">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-x-5 gap-y-2 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-volvo-slate cursor-pointer">
+              <input type="checkbox" id="form-pastOpT8" class="w-4 h-4 rounded accent-volvo-navy">
+              <span>Past op T8 / Recharge</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-volvo-slate cursor-pointer">
+              <input type="checkbox" id="form-tpms" class="w-4 h-4 rounded accent-volvo-navy">
+              <span>TPMS-sensoren</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-volvo-slate cursor-pointer">
+              <input type="checkbox" id="form-gebalanceerd" checked class="w-4 h-4 rounded accent-volvo-navy">
+              <span>Gebalanceerd</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-volvo-slate cursor-pointer">
+              <input type="checkbox" id="form-naafdoppen" checked class="w-4 h-4 rounded accent-volvo-navy">
+              <span>Incl. naafdoppen</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Profieldieptes -->
+        <div class="p-3.5 rounded-xl bg-volvo-canvas border border-volvo-line space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-volvo-slate">Profieldiepte per band (mm)</span>
+            <span id="form-avg-tread" class="text-xs font-bold text-volvo-navy">Gem. 8.0 mm</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[10px] text-volvo-muted mb-0.5">LV</label>
+              <input type="number" id="form-lv" step="0.1" min="0" max="12" value="8.0" required oninput="updateFormPreview()"
+                class="w-full min-h-[40px] px-2.5 py-1.5 text-sm rounded-lg border border-volvo-line bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] text-volvo-muted mb-0.5">RV</label>
+              <input type="number" id="form-rv" step="0.1" min="0" max="12" value="8.0" required oninput="updateFormPreview()"
+                class="w-full min-h-[40px] px-2.5 py-1.5 text-sm rounded-lg border border-volvo-line bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] text-volvo-muted mb-0.5">LA</label>
+              <input type="number" id="form-la" step="0.1" min="0" max="12" value="8.0" required oninput="updateFormPreview()"
+                class="w-full min-h-[40px] px-2.5 py-1.5 text-sm rounded-lg border border-volvo-line bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] text-volvo-muted mb-0.5">RA</label>
+              <input type="number" id="form-ra" step="0.1" min="0" max="12" value="8.0" required oninput="updateFormPreview()"
+                class="w-full min-h-[40px] px-2.5 py-1.5 text-sm rounded-lg border border-volvo-line bg-white">
+            </div>
+          </div>
+        </div>
+
+        <!-- Financieel -->
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Voorraadwaarde (€) *</label>
+            <input type="number" id="form-voorraadwaarde" step="1" min="0" required placeholder="1250" oninput="updateFormPreview()"
+              class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Klantprijs incl. BTW (€)</label>
+            <input type="number" id="form-verkoopprijs" step="1" min="0" placeholder="1695" oninput="updateFormPreview()"
+              class="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-volvo-line">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-volvo-slate mb-1">Opnamedatum *</label>
+            <input type="date" id="form-opnameDatum" required
+              class="w-full min-h-[44px] px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-volvo-line">
+          </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('item-modal')" class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl border border-volvo-line text-sm font-medium text-volvo-slate hover:bg-gray-50 cursor-pointer">
+            Annuleren
+          </button>
+          <button type="submit" class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-volvo-navy text-white text-sm font-semibold hover:bg-volvo-navyHover cursor-pointer">
+            Opslaan in voorraad
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST MELDING                                                         -->
+  <!-- ===================================================================== -->
+  <div id="toast" class="fixed bottom-24 md:bottom-6 right-4 left-4 sm:left-auto z-50 hidden items-center gap-2.5 bg-volvo-slate text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-up">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toast-msg">Melding</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT                                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. AUTHSERVICE (Klaar voor Firebase Authentication)
+     * =========================================================================
+     */
+    const AUTH_STORAGE_KEY = 'volvo_rutten_parts_session_v1';
+
+    const AuthService = {
+      getCurrentUser() {
+        try {
+          const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      },
+      login(email, password) {
+        if (!email || !password || password.length < 4) {
+          throw new Error('Vul een geldig vestigings e-mailadres en wachtwoord in.');
+        }
+        const lower = email.toLowerCase();
+        let branch = 'Venlo';
+        if (lower.includes('echt')) branch = 'Echt';
+        else if (lower.includes('boxmeer')) branch = 'Boxmeer';
+        else if (lower.includes('venlo')) branch = 'Venlo';
+
+        const user = { email: lower, branch };
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+        return user;
+      },
+      logout() {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. VOLVO ONDERDELEN CATALOGUS (Voor slimme Parts Scanner)
+     * =========================================================================
+     */
+    const VOLVO_PART_CATALOG = {
+      '32209356': { velgNaam: '5-Double Spoke Black Diamond Cut', model: 'XC60', inch: '19"', hoofdgroep: 'Nieuwe wintersets', merkBand: 'Michelin', bandenmaat: '235/55 R19', pastOpT8: true },
+      '31471312': { velgNaam: '5-Spoke Silver', model: 'XC40', inch: '18"', hoofdgroep: 'Gebruikte wintersets', merkBand: 'Continental', bandenmaat: '235/55 R18', pastOpT8: false },
+      '80001842': { velgNaam: '5-Spoke Aero Glossy Black', model: 'EX30', inch: '20"', hoofdgroep: 'Nieuwe zomersets', merkBand: 'Goodyear', bandenmaat: '245/40 R20', pastOpT8: true },
+      '31423852': { velgNaam: '8-Multi Spoke Black Diamond Cut', model: 'XC90', inch: '21"', hoofdgroep: 'Gebruikte zomersets', merkBand: 'Pirelli', bandenmaat: '275/40 R21', pastOpT8: true },
+      '32209184': { velgNaam: '5-Y Spoke Matt Graphite Diamond Cut', model: 'V60', inch: '18"', hoofdgroep: 'Nieuwe wintersets', merkBand: 'Nokian', bandenmaat: '235/45 R18', pastOpT8: true },
+      '31362276': { velgNaam: '10-Spoke Turbine Silver Bright', model: 'V90', inch: '19"', hoofdgroep: 'Gebruikte wintersets', merkBand: 'Michelin', bandenmaat: '255/40 R19', pastOpT8: true },
+      '32270981': { velgNaam: '5-Double Spoke Recharge Black', model: 'C40', inch: '20"', hoofdgroep: 'Gebruikte zomersets', merkBand: 'Pirelli', bandenmaat: '235/45 R20', pastOpT8: true },
+      '32209511': { velgNaam: '20-Spoke Black Diamond Cut', model: 'XC90', inch: '22"', hoofdgroep: 'Nieuwe zomersets', merkBand: 'Continental', bandenmaat: '275/35 R22', pastOpT8: true },
+      '80001819': { velgNaam: '5-Spoke Aero Silver', model: 'EX30', inch: '18"', hoofdgroep: 'Nieuwe wintersets', merkBand: 'Nokian', bandenmaat: '225/55 R18', pastOpT8: true }
+    };
+
+    /**
+     * =========================================================================
+     * 3. DATASERVICE (Klaar voor Firebase Firestore)
+     * =========================================================================
+     */
+    const DATA_STORAGE_KEY = 'volvo_rutten_parts_inventaris_v3';
+
+    const DataService = {
+      loadItems() {
+        try {
+          const raw = localStorage.getItem(DATA_STORAGE_KEY);
+          if (!raw) {
+            const seed = getInitialDummyData();
+            localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(seed));
+            return seed;
+          }
+          return JSON.parse(raw);
+        } catch {
+          return getInitialDummyData();
+        }
+      },
+      saveItem(item) {
+        const items = [item, ...this.loadItems()];
+        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(items));
+        return items;
+      },
+      updateItem(id, updates) {
+        const items = this.loadItems().map(i => i.id === id ? { ...i, ...updates } : i);
+        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(items));
+        return items;
+      },
+      updateStatus(id, status, gereserveerdDoor = null, referentie = '') {
+        return this.updateItem(id, { status, gereserveerdDoor, referentie });
+      },
+      deleteItem(id) {
+        const items = this.loadItems().filter(i => i.id !== id);
+        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(items));
+        return items;
+      }
+    };
+
+    function getInitialDummyData() {
+      return [
+        { id: 'PI-1001', vestiging: 'Echt', hoofdgroep: 'Nieuwe wintersets', aantalStuks: 4, model: 'XC60', inch: '19"', velgNaam: '5-Double Spoke Black Diamond Cut', onderdeelnummer: '32209356', merkBand: 'Michelin', bandenmaat: '235/55 R19', dot: '3126', profiel: { lv: 8.2, rv: 8.2, la: 8.2, ra: 8.2 }, conditie: 'Nieuw', schadeNotitie: '', pastOpT8: true, tpms: false, gebalanceerd: true, naafdoppen: true, voorraadwaarde: 1850, verkoopprijs: 2495, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-09-14', locatieCode: 'Rek A-02' },
+        { id: 'PI-1002', vestiging: 'Venlo', hoofdgroep: 'Gebruikte wintersets', aantalStuks: 4, model: 'XC40', inch: '18"', velgNaam: '5-Spoke Silver', onderdeelnummer: '31471312', merkBand: 'Continental', bandenmaat: '235/55 R18', dot: '4023', profiel: { lv: 6.1, rv: 6.0, la: 6.5, ra: 6.4 }, conditie: 'Als nieuw', schadeNotitie: '', pastOpT8: false, tpms: false, gebalanceerd: true, naafdoppen: true, voorraadwaarde: 650, verkoopprijs: 995, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-07-10', locatieCode: 'Rek C-04' },
+        { id: 'PI-1003', vestiging: 'Boxmeer', hoofdgroep: 'Nieuwe zomersets', aantalStuks: 4, model: 'EX30', inch: '20"', velgNaam: '5-Spoke Aero Glossy Black', onderdeelnummer: '80001842', merkBand: 'Goodyear', bandenmaat: '245/40 R20', dot: '1826', profiel: { lv: 8.0, rv: 8.0, la: 8.0, ra: 8.0 }, conditie: 'Nieuw', schadeNotitie: '', pastOpT8: true, tpms: true, gebalanceerd: true, naafdoppen: true, voorraadwaarde: 1690, verkoopprijs: 2295, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-10-05', locatieCode: 'Rek B-01' },
+        { id: 'PI-1004', vestiging: 'Echt', hoofdgroep: 'Gebruikte zomersets', aantalStuks: 4, model: 'XC90', inch: '21"', velgNaam: '8-Multi Spoke Black Diamond Cut', onderdeelnummer: '31423852', merkBand: 'Pirelli', bandenmaat: '275/40 R21', dot: '1223', profiel: { lv: 4.5, rv: 4.4, la: 5.1, ra: 5.0 }, conditie: 'Lichte gebruikssporen', schadeNotitie: 'Kleine steenslag op 1 spaak (LV)', pastOpT8: true, tpms: false, gebalanceerd: true, naafdoppen: true, voorraadwaarde: 1100, verkoopprijs: 1595, status: 'Gereserveerd', gereserveerdDoor: 'Venlo', referentie: 'WO-48210 / Fam. Janssen', opnameDatum: '2026-06-18', locatieCode: 'Rek A-08' },
+        { id: 'PI-1005', vestiging: 'Venlo', hoofdgroep: 'Nieuwe wintersets', aantalStuks: 4, model: 'V60', inch: '18"', velgNaam: '5-Y Spoke Matt Graphite Diamond Cut', onderdeelnummer: '32209184', merkBand: 'Nokian', bandenmaat: '235/45 R18', dot: '2926', profiel: { lv: 8.5, rv: 8.5, la: 8.5, ra: 8.5 }, conditie: 'Nieuw', schadeNotitie: '', pastOpT8: true, tpms: false, gebalanceerd: true, naafdoppen: true, voorraadwaarde: 1480, verkoopprijs: 1995, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-10-22', locatieCode: 'Rek D-01' },
+        { id: 'PI-1006', vestiging: 'Boxmeer', hoofdgroep: 'Gebruikte wintersets', aantalStuks: 4, model: 'V90', inch: '19"', velgNaam: '10-Spoke Turbine Silver Bright', onderdeelnummer: '31362276', merkBand: 'Michelin', bandenmaat: '255/40 R19', dot: '3823', profiel: { lv: 5.6, rv: 5.5, la: 6.2, ra: 6.1 }, conditie: 'Als nieuw', schadeNotitie: '', pastOpT8: true, tpms: false, gebalanceerd: true, naafdoppen: true, voorraadwaarde: 780, verkoopprijs: 1150, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-08-01', locatieCode: 'Rek B-06' },
+        { id: 'PI-1007', vestiging: 'Echt', hoofdgroep: 'Nieuwe banden', aantalStuks: 4, model: 'XC60', inch: 'N.v.t.', velgNaam: 'Michelin Pilot Sport 4 SUV (4 losse banden)', onderdeelnummer: '31664910', merkBand: 'Michelin', bandenmaat: '235/55 R19', dot: '1426', profiel: { lv: 8.0, rv: 8.0, la: 8.0, ra: 8.0 }, conditie: 'Nieuw', schadeNotitie: '', pastOpT8: true, tpms: false, gebalanceerd: false, naafdoppen: false, voorraadwaarde: 580, verkoopprijs: 840, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-11-02', locatieCode: 'Bandenrek 2' },
+        { id: 'PI-1008', vestiging: 'Venlo', hoofdgroep: 'Gebruikte zomersets', aantalStuks: 4, model: 'C40', inch: '20"', velgNaam: '5-Double Spoke Recharge Black (Breedset)', onderdeelnummer: '32270981', merkBand: 'Pirelli', bandenmaat: '235/45 R20 V / 255/40 R20 A', dot: '1924', profiel: { lv: 5.8, rv: 5.7, la: 4.9, ra: 4.8 }, conditie: 'Als nieuw', schadeNotitie: 'Breedset EV: voor 8J, achter 9J', pastOpT8: true, tpms: false, gebalanceerd: true, naafdoppen: true, voorraadwaarde: 950, verkoopprijs: 1395, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-09-28', locatieCode: 'Rek C-01' },
+        { id: 'PI-1009', vestiging: 'Boxmeer', hoofdgroep: 'Gebruikte banden', aantalStuks: 2, model: 'XC40', inch: 'N.v.t.', velgNaam: 'Continental WinterContact TS 870P (Paar van 2)', onderdeelnummer: '31445902', merkBand: 'Continental', bandenmaat: '235/50 R19', dot: '4223', profiel: { lv: 5.4, rv: 5.3, la: 5.4, ra: 5.3 }, conditie: 'Als nieuw', schadeNotitie: 'Set van 2 stuks (1 as)', pastOpT8: true, tpms: false, gebalanceerd: false, naafdoppen: false, voorraadwaarde: 140, verkoopprijs: 240, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-05-12', locatieCode: 'Bandenrek 5' },
+        { id: 'PI-1010', vestiging: 'Echt', hoofdgroep: 'Nieuwe zomersets', aantalStuks: 4, model: 'XC90', inch: '22"', velgNaam: '20-Spoke Black Diamond Cut', onderdeelnummer: '32209511', merkBand: 'Continental', bandenmaat: '275/35 R22', dot: '2226', profiel: { lv: 8.1, rv: 8.1, la: 8.1, ra: 8.1 }, conditie: 'Nieuw', schadeNotitie: '', pastOpT8: true, tpms: false, gebalanceerd: true, naafdoppen: true, voorraadwaarde: 2450, verkoopprijs: 3295, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-11-10', locatieCode: 'Rek A-05' },
+        { id: 'PI-1011', vestiging: 'Venlo', hoofdgroep: 'Gebruikte wintersets', aantalStuks: 4, model: 'S60', inch: '17"', velgNaam: '5-Double Spoke Matt Black', onderdeelnummer: '31471299', merkBand: 'Michelin', bandenmaat: '225/50 R17', dot: '3522', profiel: { lv: 3.6, rv: 3.5, la: 4.2, ra: 4.1 }, conditie: 'Stoeprandschade', schadeNotitie: 'Stoeprandschade RV & RA velg, technisch recht', pastOpT8: false, tpms: false, gebalanceerd: true, naafdoppen: false, voorraadwaarde: 390, verkoopprijs: 595, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-04-20', locatieCode: 'Rek D-09' },
+        { id: 'PI-1012', vestiging: 'Boxmeer', hoofdgroep: 'Nieuwe wintersets', aantalStuks: 4, model: 'EX30', inch: '18"', velgNaam: '5-Spoke Aero Silver', onderdeelnummer: '80001819', merkBand: 'Nokian', bandenmaat: '225/55 R18', dot: '3326', profiel: { lv: 8.4, rv: 8.4, la: 8.4, ra: 8.4 }, conditie: 'Nieuw', schadeNotitie: '', pastOpT8: true, tpms: true, gebalanceerd: true, naafdoppen: true, voorraadwaarde: 1390, verkoopprijs: 1850, status: 'Beschikbaar', gereserveerdDoor: null, referentie: '', opnameDatum: '2026-11-18', locatieCode: 'Rek B-02' }
+      ];
+    }
+
+    /**
+     * =========================================================================
+     * 4. STATE & HULPFUNCTIES
+     * =========================================================================
+     */
+    let currentUser = null;
+    let allItems = [];
+    let filteredItems = [];
+    let activeCategory = 'all';
+    let viewMode = 'cards';
+    let cameraStream = null;
+    let scanInterval = null;
+    let lastScannedData = null;
+
+    function formatEuro(val) {
+      return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(val || 0);
+    }
+
+    function getAvgTread(p) {
+      if (!p) return 0;
+      return Number((((Number(p.lv) || 0) + (Number(p.rv) || 0) + (Number(p.la) || 0) + (Number(p.ra) || 0)) / 4).toFixed(1));
+    }
+
+    function getDaysOld(dateStr) {
+      if (!dateStr) return 0;
+      return Math.max(0, Math.floor((new Date() - new Date(dateStr)) / (1000 * 60 * 60 * 24)));
+    }
+
+    function getTreadColor(mm) {
+      if (mm > 5.0) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (mm >= 3.0) return 'bg-amber-50 text-amber-700 border-amber-200';
+      return 'bg-red-50 text-red-700 border-red-200';
+    }
+
+    function getWheelSVG(item) {
+      const isTireOnly = item.hoofdgroep.toLowerCase().includes('banden') || item.inch === 'N.v.t.';
+      if (isTireOnly) {
+        return `
+          <svg class="w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="26" fill="#1E293B"/>
+            <circle cx="32" cy="32" r="18" fill="#334155" stroke="#64748B" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <circle cx="32" cy="32" r="11" fill="#F8FAFC"/>
+          </svg>`;
+      }
+      return `
+        <svg class="w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="28" fill="#1E293B"/>
+          <circle cx="32" cy="32" r="20" fill="#0F172A" stroke="#94A3B8" stroke-width="2"/>
+          <g stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round">
+            <line x1="32" y1="12" x2="32" y2="26"/>
+            <line x1="51" y1="26" x2="38" y2="30"/>
+            <line x1="44" y1="48" x2="36" y2="37"/>
+            <line x1="20" y1="48" x2="28" y2="37"/>
+            <line x1="13" y1="26" x2="26" y2="30"/>
+          </g>
+          <circle cx="32" cy="32" r="5.5" fill="#003057" stroke="#E2E8F0" stroke-width="1.5"/>
+        </svg>`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 3000);
+    }
+
+    /**
+     * =========================================================================
+     * 5. INLOGGEN & UITLOGGEN
+     * =========================================================================
+     */
+    function initAuth() {
+      currentUser = AuthService.getCurrentUser();
+      if (currentUser) {
+        showAppShell();
+      } else {
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+      }
+    }
+
+    function quickDemoLogin(branch) {
+      currentUser = AuthService.login(`parts.${branch.toLowerCase()}@volvorutten.nl`, 'rutten2026');
+      showAppShell();
+      showToast(`Ingelogd als vestiging ${branch}`);
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const pass = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      try {
+        currentUser = AuthService.login(email, pass);
+        errEl.classList.add('hidden');
+        showAppShell();
+        showToast(`Welkom bij Parts Inventaris (${currentUser.branch})`);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function logoutUser() {
+      AuthService.logout();
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function showAppShell() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('header-branch-name').textContent = currentUser.branch;
+
+      allItems = DataService.loadItems();
+      applyFilters();
+    }
+
+    /**
+     * =========================================================================
+     * 6. FILTEREN, KPI'S & RENDEREN
+     * =========================================================================
+     */
+    function setCategoryPill(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.add('bg-volvo-navy', 'text-white', 'font-semibold');
+          btn.classList.remove('bg-white', 'border', 'border-volvo-line', 'text-volvo-slate', 'font-medium');
+        } else {
+          btn.classList.remove('bg-volvo-navy', 'text-white', 'font-semibold');
+          btn.classList.add('bg-white', 'border', 'border-volvo-line', 'text-volvo-slate', 'font-medium');
+        }
+      });
+      applyFilters();
+    }
+
+    function toggleOtherBranchesFilter() {
+      const cb = document.getElementById('drawer-only-others');
+      cb.checked = !cb.checked;
+      if (cb.checked) document.getElementById('drawer-only-available').checked = true;
+      applyFilters();
+    }
+
+    function toggleStaleFilter() {
+      const cb = document.getElementById('drawer-only-stale');
+      cb.checked = !cb.checked;
+      applyFilters();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('drawer-branch').value = '';
+      document.getElementById('drawer-model').value = '';
+      document.getElementById('drawer-inch').value = '';
+      document.getElementById('drawer-tread').value = 0;
+      document.getElementById('drawer-only-available').checked = false;
+      document.getElementById('drawer-only-others').checked = false;
+      document.getElementById('drawer-only-set4').checked = false;
+      document.getElementById('drawer-only-t8').checked = false;
+      document.getElementById('drawer-only-stale').checked = false;
+      document.getElementById('drawer-sort').value = 'value-desc';
+      setCategoryPill('all');
+    }
+
+    function applyFilters() {
+      const searchVal = document.getElementById('search-input').value.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !searchVal);
+
+      const branch = document.getElementById('drawer-branch').value;
+      const model = document.getElementById('drawer-model').value;
+      const inch = document.getElementById('drawer-inch').value;
+      const minTread = parseFloat(document.getElementById('drawer-tread').value) || 0;
+      const onlyAvailable = document.getElementById('drawer-only-available').checked;
+      const onlyOthers = document.getElementById('drawer-only-others').checked;
+      const onlySet4 = document.getElementById('drawer-only-set4').checked;
+      const onlyT8 = document.getElementById('drawer-only-t8').checked;
+      const onlyStale = document.getElementById('drawer-only-stale').checked;
+      const sortBy = document.getElementById('drawer-sort').value;
+
+      document.getElementById('drawer-tread-label').textContent = `${minTread.toFixed(1)} mm`;
+
+      let activeCount = 0;
+      if (branch) activeCount++;
+      if (model) activeCount++;
+      if (inch) activeCount++;
+      if (minTread > 0) activeCount++;
+      if (onlyAvailable) activeCount++;
+      if (onlyOthers) activeCount++;
+      if (onlySet4) activeCount++;
+      if (onlyT8) activeCount++;
+      if (onlyStale) activeCount++;
+
+      const badge = document.getElementById('active-filter-badge');
+      badge.textContent = activeCount;
+      badge.classList.toggle('hidden', activeCount === 0);
+
+      // Highlight KPI cards indien actief
+      document.getElementById('kpi-card-others').classList.toggle('ring-2', onlyOthers);
+      document.getElementById('kpi-card-others').classList.toggle('ring-volvo-navy', onlyOthers);
+      document.getElementById('kpi-card-stale').classList.toggle('ring-2', onlyStale);
+      document.getElementById('kpi-card-stale').classList.toggle('ring-volvo-navy', onlyStale);
+
+      filteredItems = allItems.filter(item => {
+        if (activeCategory !== 'all' && item.hoofdgroep !== activeCategory) return false;
+        if (branch && item.vestiging !== branch) return false;
+        if (onlyOthers && currentUser && item.vestiging === currentUser.branch) return false;
+        if (model && item.model !== model) return false;
+        if (inch && item.inch !== inch) return false;
+        if (getAvgTread(item.profiel) < minTread) return false;
+        if (onlyAvailable && item.status !== 'Beschikbaar') return false;
+        if (onlySet4 && Number(item.aantalStuks) !== 4) return false;
+        if (onlyT8 && !item.pastOpT8) return false;
+        if (onlyStale && getDaysOld(item.opnameDatum) <= 90) return false;
+
+        if (searchVal) {
+          const blob = `${item.onderdeelnummer} ${item.velgNaam} ${item.bandenmaat} ${item.merkBand} ${item.model} ${item.vestiging} ${item.locatieCode} ${item.referentie || ''}`.toLowerCase();
+          if (!blob.includes(searchVal)) return false;
+        }
+        return true;
+      });
+
+      filteredItems.sort((a, b) => {
+        if (sortBy === 'value-desc') return b.voorraadwaarde - a.voorraadwaarde;
+        if (sortBy === 'age-desc') return getDaysOld(b.opnameDatum) - getDaysOld(a.opnameDatum);
+        if (sortBy === 'tread-desc') return getAvgTread(b.profiel) - getAvgTread(a.profiel);
+        if (sortBy === 'newest') return new Date(b.opnameDatum) - new Date(a.opnameDatum);
+        return 0;
+      });
+
+      updateKPIStrip();
+      renderInventory();
+    }
+
+    function updateKPIStrip() {
+      const myBranch = currentUser ? currentUser.branch : 'Venlo';
+      const totalVal = allItems.reduce((s, i) => s + Number(i.voorraadwaarde || 0), 0);
+
+      const echtVal = allItems.filter(i => i.vestiging === 'Echt').reduce((s, i) => s + Number(i.voorraadwaarde || 0), 0);
+      const venloVal = allItems.filter(i => i.vestiging === 'Venlo').reduce((s, i) => s + Number(i.voorraadwaarde || 0), 0);
+      const boxmeerVal = allItems.filter(i => i.vestiging === 'Boxmeer').reduce((s, i) => s + Number(i.voorraadwaarde || 0), 0);
+
+      document.getElementById('kpi-total-val').textContent = formatEuro(totalVal);
+      document.getElementById('kpi-total-items').textContent = `${allItems.length} regels`;
+      document.getElementById('kpi-branch-breakdown').textContent = `Echt ${formatEuro(echtVal)} • Venlo ${formatEuro(venloVal)} • Boxmeer ${formatEuro(boxmeerVal)}`;
+
+      // Beschikbaar bij collega-vestigingen
+      const othersAvail = allItems.filter(i => i.vestiging !== myBranch && i.status === 'Beschikbaar');
+      const othersVal = othersAvail.reduce((s, i) => s + Number(i.voorraadwaarde || 0), 0);
+      document.getElementById('kpi-others-val').textContent = formatEuro(othersVal);
+      document.getElementById('kpi-others-count').textContent = `${othersAvail.length} beschikbaar`;
+      document.getElementById('kpi-others-sub').textContent = `Buiten ${myBranch} (klik om te tonen)`;
+
+      // Langstaanders (> 90 dagen)
+      const staleItems = allItems.filter(i => getDaysOld(i.opnameDatum) > 90 && i.status === 'Beschikbaar');
+      const staleVal = staleItems.reduce((s, i) => s + Number(i.voorraadwaarde || 0), 0);
+      document.getElementById('kpi-stale-val').textContent = formatEuro(staleVal);
+      document.getElementById('kpi-stale-count').textContent = `${staleItems.length} items`;
+
+      document.getElementById('results-count-label').textContent = `${filteredItems.length} van ${allItems.length} resultaten`;
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const cBtn = document.getElementById('btn-view-cards');
+      const tBtn = document.getElementById('btn-view-table');
+      if (mode === 'cards') {
+        cBtn.classList.add('bg-volvo-ice', 'text-volvo-navy');
+        cBtn.classList.remove('text-volvo-muted');
+        tBtn.classList.remove('bg-volvo-ice', 'text-volvo-navy');
+        tBtn.classList.add('text-volvo-muted');
+      } else {
+        tBtn.classList.add('bg-volvo-ice', 'text-volvo-navy');
+        tBtn.classList.remove('text-volvo-muted');
+        cBtn.classList.remove('bg-volvo-ice', 'text-volvo-navy');
+        cBtn.classList.add('text-volvo-muted');
+      }
+      renderInventory();
+    }
+
+    function renderInventory() {
+      const container = document.getElementById('inventory-grid');
+      if (filteredItems.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-volvo-line p-12 text-center space-y-3">
+            <p class="text-base font-semibold text-volvo-slate">Geen items gevonden voor deze selectie</p>
+            <p class="text-sm text-volvo-muted">Pas je zoekterm aan of wis je actieve filters.</p>
+            <button onclick="resetAllFilters()" class="min-h-[44px] px-5 py-2 rounded-xl bg-volvo-navy text-white text-xs font-semibold hover:bg-volvo-navyHover cursor-pointer">
+              Filters herstellen
+            </button>
+          </div>`;
+        return;
+      }
+
+      if (viewMode === 'cards') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filteredItems.map(item => renderMinimalCard(item)).join('')}
+          </div>`;
+      } else {
+        container.innerHTML = renderCompactTable(filteredItems);
+      }
+    }
+
+    function renderMinimalCard(item) {
+      const avgTread = getAvgTread(item.profiel);
+      const treadBadge = getTreadColor(avgTread);
+      const isReserved = item.status === 'Gereserveerd';
+      const isMyBranch = currentUser && item.vestiging === currentUser.branch;
+      const daysOld = getDaysOld(item.opnameDatum);
+      const hasDamage = item.conditie === 'Stoeprandschade';
+
+      return `
+        <article onclick="openDetailModal('${item.id}')"
+          class="bg-white rounded-2xl border ${isReserved ? 'border-amber-300' : 'border-volvo-line'} p-5 hover:border-volvo-navy/40 hover:shadow-sm transition cursor-pointer flex flex-col justify-between gap-4">
+          
+          <!-- Top: Vestiging + Groep + Onderdeelnr -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold shrink-0 ${isMyBranch ? 'bg-volvo-navy text-white' : 'bg-volvo-ice text-volvo-navy'}">
+                ${item.vestiging}
+              </span>
+              <span class="text-xs text-volvo-muted font-medium truncate">${item.hoofdgroep}</span>
+            </div>
+            <span class="text-xs font-mono text-volvo-muted shrink-0">#${item.onderdeelnummer}</span>
+          </div>
+
+          <!-- Midden: Velg SVG + Kerngegevens -->
+          <div class="flex items-center gap-3.5">
+            ${getWheelSVG(item)}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-volvo-navy">Volvo ${item.model} • ${item.inch}</span>
+                <span class="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700">${item.aantalStuks} st.</span>
+                ${item.pastOpT8 ? '<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-50 text-volvo-navy border border-blue-200">T8 OK</span>' : ''}
+              </div>
+              <h3 class="text-sm font-semibold text-volvo-slate truncate mt-0.5">${item.velgNaam}</h3>
+              <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                <span class="text-xs text-volvo-muted">${item.merkBand} ${item.bandenmaat}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${treadBadge}">
+                  ${avgTread.toFixed(1)} mm
+                </span>
+                ${hasDamage ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200">Schade</span>' : ''}
+                ${daysOld > 90 && !isReserved ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800">${daysOld}d</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Onder: Voorraadwaarde & Actie -->
+          <div class="pt-3 border-t border-volvo-line flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] text-volvo-muted block">Voorraadwaarde</span>
+              <div class="flex items-baseline gap-2">
+                <span class="text-base font-bold text-volvo-slate">${formatEuro(item.voorraadwaarde)}</span>
+                ${item.verkoopprijs ? `<span class="text-[11px] text-volvo-muted">Klant: ${formatEuro(item.verkoopprijs)}</span>` : ''}
+              </div>
+            </div>
+
+            ${isReserved ? `
+              <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                Res. ${item.gereserveerdDoor}
+              </span>
+            ` : `
+              <button type="button" onclick="event.stopPropagation(); openDetailModal('${item.id}')"
+                class="min-h-[40px] px-4 py-2 rounded-xl bg-volvo-navy hover:bg-volvo-navyHover text-white text-xs font-semibold transition cursor-pointer">
+                Claimen
+              </button>
+            `}
+          </div>
+        </article>`;
+    }
+
+    function renderCompactTable(items) {
+      return `
+        <div class="bg-white rounded-2xl border border-volvo-line overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-volvo-canvas border-b border-volvo-line text-[11px] font-semibold uppercase tracking-wider text-volvo-muted">
+                  <th class="py-3.5 px-4">Vestiging</th>
+                  <th class="py-3.5 px-4">Model &amp; Velg</th>
+                  <th class="py-3.5 px-4">Band &amp; Profiel</th>
+                  <th class="py-3.5 px-4 text-right">Waarde / Klant</th>
+                  <th class="py-3.5 px-4 text-right">Status / Actie</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-volvo-line text-xs sm:text-sm">
+                ${items.map(item => {
+                  const avg = getAvgTread(item.profiel);
+                  const isRes = item.status === 'Gereserveerd';
+                  return `
+                    <tr onclick="openDetailModal('${item.id}')" class="hover:bg-volvo-canvas cursor-pointer transition">
+                      <td class="py-3.5 px-4 font-semibold text-volvo-slate whitespace-nowrap">
+                        ${item.vestiging}
+                        <div class="text-[11px] font-normal text-volvo-muted">${item.locatieCode || '-'}</div>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <div class="font-semibold text-volvo-slate">Volvo ${item.model} (${item.aantalStuks}x) • ${item.velgNaam}</div>
+                        <div class="text-xs text-volvo-muted">${item.hoofdgroep} • #${item.onderdeelnummer} ${item.pastOpT8 ? '• T8 OK' : ''}</div>
+                      </td>
+                      <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="text-volvo-slate">${item.merkBand} ${item.bandenmaat}</span>
+                        <span class="ml-1.5 px-2 py-0.5 rounded text-[11px] font-semibold border ${getTreadColor(avg)}">${avg.toFixed(1)} mm</span>
+                      </td>
+                      <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div class="font-bold text-volvo-slate">${formatEuro(item.voorraadwaarde)}</div>
+                        ${item.verkoopprijs ? `<div class="text-[11px] text-volvo-muted">Klant: ${formatEuro(item.verkoopprijs)}</div>` : ''}
+                      </td>
+                      <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        ${isRes
+                          ? `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Res. ${item.gereserveerdDoor}</span>`
+                          : `<button onclick="event.stopPropagation(); openDetailModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-volvo-navy text-white text-xs font-semibold hover:bg-volvo-navyHover cursor-pointer">Claimen</button>`
+                        }
+                      </td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    /**
+     * =========================================================================
+     * 7. DETAIL MODAL (Claimen, Klantvoorstel kopiëren & Bode-label printen)
+     * =========================================================================
+     */
+    function openDetailModal(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+
+      const avg = getAvgTread(item.profiel);
+      const days = getDaysOld(item.opnameDatum);
+      const isRes = item.status === 'Gereserveerd';
+      const targetBranch = currentUser ? currentUser.branch : 'Venlo';
+      const margin = item.verkoopprijs ? (item.verkoopprijs - item.voorraadwaarde) : null;
+
+      const transferMsg = `Hallo collega's in ${item.vestiging},\n\nGraag dit item reserveren en met onze interne bodedienst meesturen naar ${item.gereserveerdDoor || targetBranch}:\n- Volvo ${item.model} (${item.aantalStuks} stuks): ${item.inch} ${item.velgNaam}\n- Onderdeelnummer: ${item.onderdeelnummer}\n- Banden: ${item.merkBand} ${item.bandenmaat} (Gem. ${avg.toFixed(1)} mm, DOT ${item.dot || '-'})\n- Magazijnlocatie: ${item.locatieCode || 'Magazijn'}\n- Referentie / Werkorder: ${item.referentie || 'N.v.t.'}\n\nGroet, Parts ${item.gereserveerdDoor || targetBranch}`;
+
+      document.getElementById('detail-modal-content').innerHTML = `
+        <div class="px-6 py-4 border-b border-volvo-line flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-volvo-navy text-white">${item.vestiging}</span>
+            <span class="text-xs font-mono text-volvo-muted">#${item.onderdeelnummer}</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${item.aantalStuks} stuks</span>
+          </div>
+          <button onclick="closeModal('detail-modal')" class="p-2 rounded-xl text-volvo-muted hover:bg-gray-100 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-5 overflow-y-auto flex-1">
+          <!-- Kop -->
+          <div class="flex items-center gap-4">
+            ${getWheelSVG(item)}
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-volvo-navy">Volvo ${item.model} • ${item.inch} • ${item.hoofdgroep}</div>
+              <h3 class="text-lg font-bold text-volvo-slate mt-0.5">${item.velgNaam}</h3>
+              <p class="text-xs text-volvo-muted mt-0.5">Locatie: <strong>${item.locatieCode || '-'}</strong> • ${days} dagen op voorraad</p>
+            </div>
+          </div>
+
+          <!-- Technische Badges & Schade-alert -->
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${item.conditie === 'Stoeprandschade' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-slate-100 text-slate-700'}">
+              Conditie: ${item.conditie || 'Goed'}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-medium ${item.pastOpT8 ? 'bg-blue-50 text-volvo-navy border border-blue-200' : 'bg-gray-100 text-gray-500'}">
+              ${item.pastOpT8 ? '✓ Past op T8 / Recharge' : '✕ Niet voor T8 grote remmen'}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-medium ${item.gebalanceerd ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}">
+              ${item.gebalanceerd ? '✓ Gebalanceerd' : 'Niet gebalanceerd'}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-medium ${item.naafdoppen ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}">
+              ${item.naafdoppen ? '✓ Incl. naafdoppen' : 'Zonder naafdoppen'}
+            </span>
+            ${item.tpms ? '<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700">✓ TPMS-sensoren</span>' : ''}
+          </div>
+
+          ${item.schadeNotitie ? `
+            <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900">
+              <strong>Magazijnnotitie:</strong> ${item.schadeNotitie}
+            </div>
+          ` : ''}
+
+          <!-- Specificaties & Prijzen -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-volvo-canvas border border-volvo-line text-xs">
+            <div>
+              <span class="text-volvo-muted block">Band &amp; Maat</span>
+              <span class="font-semibold text-volvo-slate text-sm">${item.merkBand} ${item.bandenmaat}</span>
+            </div>
+            <div>
+              <span class="text-volvo-muted block">DOT-code</span>
+              <span class="font-mono font-semibold text-volvo-slate text-sm">${item.dot || 'N.v.t.'}</span>
+            </div>
+            <div>
+              <span class="text-volvo-muted block">Opnamedatum</span>
+              <span class="font-semibold text-volvo-slate text-sm">${item.opnameDatum}</span>
+            </div>
+            <div>
+              <span class="text-volvo-muted block">Interne voorraadwaarde</span>
+              <span class="font-bold text-volvo-slate text-sm">${formatEuro(item.voorraadwaarde)}</span>
+            </div>
+            <div>
+              <span class="text-volvo-muted block">Klantrichtprijs incl. BTW</span>
+              <span class="font-bold text-volvo-navy text-sm">${item.verkoopprijs ? formatEuro(item.verkoopprijs) : 'Op aanvraag'}</span>
+            </div>
+            <div>
+              <span class="text-volvo-muted block">Bruto marge indicatie</span>
+              <span class="font-semibold text-emerald-700 text-sm">${margin !== null ? formatEuro(margin) : '-'}</span>
+            </div>
+          </div>
+
+          <!-- Profieldieptes -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-volvo-slate">Profieldiepte per positie</span>
+              <span class="font-bold text-volvo-navy">Gemiddeld ${avg.toFixed(1)} mm</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              ${['lv', 'rv', 'la', 'ra'].map(pos => `
+                <div class="p-2.5 rounded-xl border border-volvo-line bg-white">
+                  <span class="text-[10px] font-semibold uppercase text-volvo-muted block">${pos}</span>
+                  <span class="text-sm font-bold text-volvo-slate">${Number(item.profiel[pos]).toFixed(1)} mm</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Claim-blok of Gereserveerd-blok -->
+          ${!isRes ? `
+            <div class="p-4 rounded-2xl bg-volvo-ice/60 border border-volvo-navy/15 space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-volvo-slate mb-1">Werkorder- of Klantreferentie (optioneel)</label>
+                <input type="text" id="claim-ref-input" placeholder="Bijv. WO-49102 / Dhr. Peeters"
+                  class="w-full min-h-[42px] px-3 py-2 text-sm bg-white rounded-xl border border-volvo-line focus:outline-none focus:ring-2 focus:ring-volvo-navy">
+              </div>
+              <button onclick="claimItemFromDetail('${item.id}')" class="w-full min-h-[46px] py-2.5 px-4 rounded-xl bg-volvo-navy text-white text-sm font-semibold hover:bg-volvo-navyHover cursor-pointer">
+                Claim voor vestiging ${targetBranch}
+              </button>
+            </div>
+          ` : `
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-amber-900 block">Gereserveerd door vestiging ${item.gereserveerdDoor}</span>
+                  ${item.referentie ? `<span class="text-xs text-amber-800">Ref: ${item.referentie}</span>` : ''}
+                </div>
+                <button onclick="releaseItem('${item.id}')" class="text-xs font-semibold text-amber-900 underline cursor-pointer">Vrijgeven</button>
+              </div>
+              <textarea id="detail-transfer-text" rows="5" readonly class="w-full p-2.5 text-xs font-mono bg-white border border-amber-200 rounded-xl text-slate-800">${transferMsg}</textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button onclick="copyDetailTransfer()" class="min-h-[42px] py-2 px-3 rounded-xl bg-amber-800 text-white text-xs font-semibold hover:bg-amber-900 cursor-pointer">
+                  Kopieer overboekingsmail
+                </button>
+                <button onclick="openBodeLabel('${item.id}')" class="min-h-[42px] py-2 px-3 rounded-xl bg-white border border-amber-300 text-amber-950 text-xs font-semibold hover:bg-amber-100 cursor-pointer">
+                  Print Bode-label (Pakbon)
+                </button>
+              </div>
+            </div>
+          `}
+
+          <!-- Secundaire Balie-acties -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-volvo-line">
+            <button onclick="copyCustomerOffer('${item.id}')" class="flex-1 min-h-[42px] py-2 px-3 rounded-xl bg-volvo-ice text-volvo-navy text-xs font-semibold hover:bg-blue-100 cursor-pointer">
+              Kopieer klantvoorstel
+            </button>
+            <button onclick="closeModal('detail-modal'); openItemModal('${item.id}')" class="min-h-[42px] py-2 px-3.5 rounded-xl border border-volvo-line text-xs font-semibold text-volvo-slate hover:bg-gray-50 cursor-pointer">
+              Bewerken
+            </button>
+            <button onclick="deleteStockItem('${item.id}')" class="min-h-[42px] py-2 px-3.5 rounded-xl border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer">
+              Verkocht / Afboeken
+            </button>
+          </div>
+        </div>`;
+
+      openModal('detail-modal');
+    }
+
+    function claimItemFromDetail(id) {
+      const targetBranch = currentUser ? currentUser.branch : 'Venlo';
+      const ref = (document.getElementById('claim-ref-input')?.value || '').trim();
+      allItems = DataService.updateStatus(id, 'Gereserveerd', targetBranch, ref);
+      applyFilters();
+      openDetailModal(id);
+      showToast(`Geclaimd voor vestiging ${targetBranch}`);
+    }
+
+    function releaseItem(id) {
+      allItems = DataService.updateStatus(id, 'Beschikbaar', null, '');
+      applyFilters();
+      openDetailModal(id);
+      showToast('Reservering vrijgegeven');
+    }
+
+    function copyDetailTransfer() {
+      const box = document.getElementById('detail-transfer-text');
+      box.select();
+      document.execCommand('copy');
+      showToast('Overboekingsbericht gekopieerd');
+    }
+
+    function copyCustomerOffer(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      const avg = getAvgTread(item.profiel);
+      const priceText = item.verkoopprijs ? `${formatEuro(item.verkoopprijs)} incl. BTW` : 'Prijs op aanvraag';
+
+      const offerText = `Originele Volvo ${item.model} wielset (${item.aantalStuks} stuks)\n` +
+        `• Velg: ${item.inch} ${item.velgNaam} (Art.nr. ${item.onderdeelnummer})\n` +
+        `• Banden: ${item.merkBand} ${item.bandenmaat}\n` +
+        `• Profieldiepte: gemiddeld ${avg.toFixed(1)} mm (${item.conditie})\n` +
+        `• Prijs: ${priceText}\n` +
+        `Direct leverbaar via Volvo Rutten.`;
+
+      const temp = document.createElement('textarea');
+      temp.value = offerText;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Klantvoorstel (zonder inkoopprijs) gekopieerd');
+    }
+
+    function openBodeLabel(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      const dest = item.gereserveerdDoor || (currentUser ? currentUser.branch : 'Venlo');
+
+      document.getElementById('bode-label-print-area').innerHTML = `
+        <div class="border-2 border-slate-900 rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-widest">Volvo Rutten Intern Transport</div>
+              <div class="text-lg font-bold">BODE-LABEL / PAKBON</div>
+            </div>
+            <div class="text-right font-mono text-xs">
+              <div>${new Date().toLocaleDateString('nl-NL')}</div>
+              <div class="font-bold">#${item.onderdeelnummer}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 py-2 border-b border-slate-300">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-500 block">Afhalen bij</span>
+              <span class="text-xl font-bold">${item.vestiging}</span>
+              <span class="text-xs block text-slate-600">Locatie: ${item.locatieCode || 'Magazijn'}</span>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-500 block">Afleveren bij</span>
+              <span class="text-xl font-bold underline">${dest}</span>
+              <span class="text-xs block text-slate-600">T.a.v. Parts / Magazijn</span>
+            </div>
+          </div>
+
+          <div class="space-y-1 text-xs">
+            <div class="font-bold text-sm">Volvo ${item.model} — ${item.aantalStuks} stuks</div>
+            <div>${item.inch} ${item.velgNaam}</div>
+            <div>Banden: ${item.merkBand} ${item.bandenmaat}</div>
+            ${item.referentie ? `<div class="pt-1 font-semibold">Referentie: ${item.referentie}</div>` : ''}
+          </div>
+        </div>
+      `;
+      openModal('bode-modal');
+    }
+
+    function deleteStockItem(id) {
+      allItems = DataService.deleteItem(id);
+      closeModal('detail-modal');
+      applyFilters();
+      showToast('Item afgeboekt uit voorraad');
+    }
+
+    /**
+     * =========================================================================
+     * 8. PARTS SCANNER
+     * =========================================================================
+     */
+    async function openScannerModal() {
+      openModal('scanner-modal');
+      document.getElementById('scan-result-card').classList.add('hidden');
+      document.getElementById('manual-part-input').value = '';
+      await startCameraScanner();
+    }
+
+    function closeScannerModal() {
+      stopCameraScanner();
+      closeModal('scanner-modal');
+    }
+
+    async function startCameraScanner() {
+      const video = document.getElementById('scanner-video');
+      const overlay = document.getElementById('scanner-overlay');
+      const statusBox = document.getElementById('scanner-status-box');
+      const statusText = document.getElementById('scanner-status-text');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusText.textContent = 'Camera wordt niet ondersteund in deze browser. Gebruik handmatige invoer of test-scan.';
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = cameraStream;
+        await video.play();
+
+        video.classList.remove('hidden');
+        overlay.classList.remove('hidden');
+        statusBox.classList.add('hidden');
+
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['code_128', 'ean_13', 'qr_code', 'data_matrix'] });
+          scanInterval = setInterval(async () => {
+            try {
+              const barcodes = await detector.detect(video);
+              if (barcodes.length > 0 && barcodes[0].rawValue) {
+                processScannedCode(barcodes[0].rawValue);
+              }
+            } catch {}
+          }, 500);
+        }
+      } catch {
+        video.classList.add('hidden');
+        overlay.classList.add('hidden');
+        statusBox.classList.remove('hidden');
+        statusText.textContent = 'Geen cameratoegang (bijv. op desktop). Typ een onderdeelnummer of klik op een test-scan.';
+      }
+    }
+
+    function stopCameraScanner() {
+      if (scanInterval) { clearInterval(scanInterval); scanInterval = null; }
+      if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+      const video = document.getElementById('scanner-video');
+      video.srcObject = null;
+      video.classList.add('hidden');
+    }
+
+    function processScannedCode(rawCode) {
+      const cleanCode = (rawCode || '').trim().replace(/[^a-zA-Z0-9]/g, '');
+      if (!cleanCode) return;
+
+      const catalogMatch = VOLVO_PART_CATALOG[cleanCode];
+      const stockCount = allItems.filter(i => i.onderdeelnummer === cleanCode).length;
+
+      lastScannedData = {
+        onderdeelnummer: cleanCode,
+        velgNaam: catalogMatch ? catalogMatch.velgNaam : `Volvo Wielset #${cleanCode}`,
+        model: catalogMatch ? catalogMatch.model : 'XC60',
+        inch: catalogMatch ? catalogMatch.inch : '19"',
+        hoofdgroep: catalogMatch ? catalogMatch.hoofdgroep : 'Nieuwe wintersets',
+        merkBand: catalogMatch ? catalogMatch.merkBand : 'Michelin',
+        bandenmaat: catalogMatch ? catalogMatch.bandenmaat : '235/55 R19',
+        pastOpT8: catalogMatch ? catalogMatch.pastOpT8 : false
+      };
+
+      document.getElementById('scan-result-badge').textContent = catalogMatch
+        ? `Volvo Catalogus Match • ${stockCount}x in voorraad`
+        : `Code Gescand • ${stockCount}x in voorraad`;
+      document.getElementById('scan-result-title').textContent = lastScannedData.velgNaam;
+      document.getElementById('scan-result-sub').textContent =
+        `Onderdeelnr: #${cleanCode} • Volvo ${lastScannedData.model} (${lastScannedData.inch})`;
+
+      document.getElementById('scan-result-card').classList.remove('hidden');
+      showToast(`Code #${cleanCode} herkend`);
+    }
+
+    function searchScannedInInventory() {
+      if (!lastScannedData) return;
+      const code = lastScannedData.onderdeelnummer;
+      closeScannerModal();
+      resetAllFilters();
+      document.getElementById('search-input').value = code;
+      applyFilters();
+    }
+
+    function addScannedToInventory() {
+      if (!lastScannedData) return;
+      const prefill = { ...lastScannedData };
+      closeScannerModal();
+      openItemModal(null, prefill);
+    }
+
+    /**
+     * =========================================================================
+     * 9. TOEVOEGEN / BEWERKEN FORMULIER & CSV EXPORT
+     * =========================================================================
+     */
+    function openItemModal(editId = null, scannedPrefill = null) {
+      const form = document.getElementById('item-form');
+      form.reset();
+
+      if (editId) {
+        const item = allItems.find(i => i.id === editId);
+        if (!item) return;
+        document.getElementById('item-modal-title').textContent = `Bewerk #${item.onderdeelnummer}`;
+        document.getElementById('form-id').value = item.id;
+        document.getElementById('form-vestiging').value = item.vestiging;
+        document.getElementById('form-hoofdgroep').value = item.hoofdgroep;
+        document.getElementById('form-aantalStuks').value = item.aantalStuks || 4;
+        document.getElementById('form-model').value = item.model;
+        document.getElementById('form-inch').value = item.inch;
+        document.getElementById('form-locatie').value = item.locatieCode || '';
+        document.getElementById('form-velgNaam').value = item.velgNaam;
+        document.getElementById('form-onderdeelnummer').value = item.onderdeelnummer;
+        document.getElementById('form-merkBand').value = item.merkBand;
+        document.getElementById('form-bandenmaat').value = item.bandenmaat;
+        document.getElementById('form-dot').value = item.dot || '';
+        document.getElementById('form-conditie').value = item.conditie || 'Als nieuw';
+        document.getElementById('form-schadeNotitie').value = item.schadeNotitie || '';
+        document.getElementById('form-pastOpT8').checked = !!item.pastOpT8;
+        document.getElementById('form-tpms').checked = !!item.tpms;
+        document.getElementById('form-gebalanceerd').checked = !!item.gebalanceerd;
+        document.getElementById('form-naafdoppen').checked = !!item.naafdoppen;
+        document.getElementById('form-lv').value = item.profiel.lv;
+        document.getElementById('form-rv').value = item.profiel.rv;
+        document.getElementById('form-la').value = item.profiel.la;
+        document.getElementById('form-ra').value = item.profiel.ra;
+        document.getElementById('form-voorraadwaarde').value = item.voorraadwaarde;
+        document.getElementById('form-verkoopprijs').value = item.verkoopprijs || '';
+        document.getElementById('form-opnameDatum').value = item.opnameDatum;
+      } else {
+        document.getElementById('item-modal-title').textContent = 'Nieuw item toevoegen';
+        document.getElementById('form-id').value = '';
+        document.getElementById('form-vestiging').value = currentUser ? currentUser.branch : 'Echt';
+        document.getElementById('form-opnameDatum').value = new Date().toISOString().split('T')[0];
+
+        if (scannedPrefill) {
+          document.getElementById('form-onderdeelnummer').value = scannedPrefill.onderdeelnummer;
+          document.getElementById('form-velgNaam').value = scannedPrefill.velgNaam;
+          document.getElementById('form-model').value = scannedPrefill.model;
+          document.getElementById('form-inch').value = scannedPrefill.inch;
+          document.getElementById('form-hoofdgroep').value = scannedPrefill.hoofdgroep;
+          document.getElementById('form-merkBand').value = scannedPrefill.merkBand;
+          document.getElementById('form-bandenmaat').value = scannedPrefill.bandenmaat;
+          document.getElementById('form-pastOpT8').checked = !!scannedPrefill.pastOpT8;
+        }
+      }
+
+      updateFormPreview();
+      openModal('item-modal');
+    }
+
+    function updateFormPreview() {
+      const avg = ((
+        (parseFloat(document.getElementById('form-lv').value) || 0) +
+        (parseFloat(document.getElementById('form-rv').value) || 0) +
+        (parseFloat(document.getElementById('form-la').value) || 0) +
+        (parseFloat(document.getElementById('form-ra').value) || 0)
+      ) / 4).toFixed(1);
+      document.getElementById('form-avg-tread').textContent = `Gem. ${avg} mm`;
+    }
+
+    function handleItemFormSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-id').value;
+      const voorraadwaarde = parseFloat(document.getElementById('form-voorraadwaarde').value) || 0;
+      const verkoopRaw = document.getElementById('form-verkoopprijs').value;
+
+      const payload = {
+        vestiging: document.getElementById('form-vestiging').value,
+        hoofdgroep: document.getElementById('form-hoofdgroep').value,
+        aantalStuks: parseInt(document.getElementById('form-aantalStuks').value) || 4,
+        model: document.getElementById('form-model').value,
+        inch: document.getElementById('form-inch').value,
+        locatieCode: document.getElementById('form-locatie').value.trim(),
+        velgNaam: document.getElementById('form-velgNaam').value.trim(),
+        onderdeelnummer: document.getElementById('form-onderdeelnummer').value.trim(),
+        merkBand: document.getElementById('form-merkBand').value,
+        bandenmaat: document.getElementById('form-bandenmaat').value.trim(),
+        dot: document.getElementById('form-dot').value.trim(),
+        conditie: document.getElementById('form-conditie').value,
+        schadeNotitie: document.getElementById('form-schadeNotitie').value.trim(),
+        pastOpT8: document.getElementById('form-pastOpT8').checked,
+        tpms: document.getElementById('form-tpms').checked,
+        gebalanceerd: document.getElementById('form-gebalanceerd').checked,
+        naafdoppen: document.getElementById('form-naafdoppen').checked,
+        profiel: {
+          lv: parseFloat(document.getElementById('form-lv').value) || 0,
+          rv: parseFloat(document.getElementById('form-rv').value) || 0,
+          la: parseFloat(document.getElementById('form-la').value) || 0,
+          ra: parseFloat(document.getElementById('form-ra').value) || 0,
+        },
+        voorraadwaarde,
+        verkoopprijs: verkoopRaw ? parseFloat(verkoopRaw) : null,
+        opnameDatum: document.getElementById('form-opnameDatum').value
+      };
+
+      if (id) {
+        allItems = DataService.updateItem(id, payload);
+        showToast('Item bijgewerkt');
+      } else {
+        allItems = DataService.saveItem({
+          id: 'PI-' + Date.now().toString().slice(-5),
+          status: 'Beschikbaar',
+          gereserveerdDoor: null,
+          referentie: '',
+          ...payload
+        });
+        showToast(`Toegevoegd aan ${payload.vestiging}`);
+      }
+
+      closeModal('item-modal');
+      applyFilters();
+    }
+
+    function exportToCSV() {
+      const headers = ['Vestiging', 'Hoofdgroep', 'Stuks', 'Model', 'Inch', 'Velg', 'Onderdeelnummer', 'Merk Band', 'Maat', 'Profiel Gem', 'Conditie', 'T8 Geschikt', 'Voorraadwaarde (EUR)', 'Klantprijs (EUR)', 'Status', 'Locatie', 'Opnamedatum'];
+      const rows = filteredItems.map(i => [
+        i.vestiging, i.hoofdgroep, i.aantalStuks, i.model, i.inch, `"${i.velgNaam}"`, i.onderdeelnummer,
+        i.merkBand, i.bandenmaat, getAvgTread(i.profiel).toString().replace('.', ','),
+        i.conditie, i.pastOpT8 ? 'Ja' : 'Nee', i.voorraadwaarde, i.verkoopprijs || '',
+        i.status, i.locatieCode, i.opnameDatum
+      ]);
+      const csv = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Volvo_Rutten_Parts_Inventaris_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV geëxporteerd');
+    }
+
+    /**
+     * =========================================================================
+     * 10. DRAWER & MODAL HELPERS
+     * =========================================================================
+     */
+    function openFilterDrawer() {
+      document.getElementById('filter-drawer-backdrop').classList.remove('hidden');
+      const drawer = document.getElementById('filter-drawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+    }
+
+    function closeFilterDrawer() {
+      document.getElementById('filter-drawer-backdrop').classList.add('hidden');
+      const drawer = document.getElementById('filter-drawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    ['scanner-modal', 'detail-modal', 'item-modal', 'bode-modal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) {
+          if (id === 'scanner-modal') closeScannerModal();
+          else closeModal(id);
+        }
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', initAuth);
+  </script>
+</body>
+</html>
