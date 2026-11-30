@@ -8,6 +8,9 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- SheetJS (Excel .xlsx / .xls / .csv import) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +82,15 @@
     }
     .scanner-laser {
       animation: scanLine 2.2s ease-in-out infinite;
+    }
+
+    @keyframes navPop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .mob-nav-active {
+      animation: navPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Print-styling uitsluitend voor het Bode-label */
@@ -210,6 +222,16 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
             </svg>
             <span>Nieuw item</span>
+          </button>
+
+          <!-- Import lijst (Excel .xlsx / .xls / .csv) -->
+          <input type="file" id="excel-import-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)">
+          <button onclick="document.getElementById('excel-import-input').click()" title="Importeer Excel-lijst (.xlsx, .xls, .csv)"
+            class="inline-flex items-center gap-1.5 min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold border border-volvo-line bg-white text-volvo-slate hover:bg-volvo-ice hover:text-volvo-navy hover:border-volvo-navy/25 active:scale-95 transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            <span>Import lijst</span>
           </button>
 
           <!-- CSV Export (Desktop) -->
@@ -372,36 +394,36 @@
     <!-- =================================================================== -->
     <!-- MOBIELE STICKY ONDERSTE NAVIGATIEBALK (4 duimknoppen)               -->
     <!-- =================================================================== -->
-    <nav aria-label="Mobiele navigatie" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-volvo-line z-30 px-2 py-2">
-      <div class="grid grid-cols-4 items-center gap-1 max-w-md mx-auto">
-        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
-          class="min-h-[46px] flex flex-col items-center justify-center rounded-xl text-volvo-navy font-semibold text-[11px] gap-0.5 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <nav aria-label="Mobiele navigatie" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-volvo-line z-[60] px-2 py-2 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      <div class="grid grid-cols-4 items-center gap-1.5 max-w-md mx-auto">
+        <button id="mob-nav-voorraad" onclick="switchMobileTab('voorraad')"
+          class="mob-nav-btn min-h-[46px] flex flex-col items-center justify-center rounded-xl bg-volvo-navy text-white shadow-sm font-semibold text-[11px] gap-0.5 active:scale-95 transition-all duration-200 cursor-pointer">
+          <svg class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
             <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
           </svg>
           <span>Voorraad</span>
         </button>
 
-        <button onclick="openScannerModal()"
-          class="min-h-[46px] flex flex-col items-center justify-center rounded-xl bg-volvo-navy text-white font-semibold text-[11px] gap-0.5 shadow-xs active:scale-95 transition cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button id="mob-nav-scannen" onclick="switchMobileTab('scannen')"
+          class="mob-nav-btn min-h-[46px] flex flex-col items-center justify-center rounded-xl text-volvo-muted hover:text-volvo-navy font-semibold text-[11px] gap-0.5 active:scale-95 transition-all duration-200 cursor-pointer">
+          <svg class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/>
           </svg>
           <span>Scannen</span>
         </button>
 
-        <button onclick="openItemModal()"
-          class="min-h-[46px] flex flex-col items-center justify-center rounded-xl text-volvo-slate hover:text-volvo-navy font-semibold text-[11px] gap-0.5 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="mob-nav-toevoegen" onclick="switchMobileTab('toevoegen')"
+          class="mob-nav-btn min-h-[46px] flex flex-col items-center justify-center rounded-xl text-volvo-muted hover:text-volvo-navy font-semibold text-[11px] gap-0.5 active:scale-95 transition-all duration-200 cursor-pointer">
+          <svg class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
           <span>Toevoegen</span>
         </button>
 
-        <button onclick="openFilterDrawer()"
-          class="min-h-[46px] flex flex-col items-center justify-center rounded-xl text-volvo-slate hover:text-volvo-navy font-semibold text-[11px] gap-0.5 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="mob-nav-filters" onclick="switchMobileTab('filters')"
+          class="mob-nav-btn min-h-[46px] flex flex-col items-center justify-center rounded-xl text-volvo-muted hover:text-volvo-navy font-semibold text-[11px] gap-0.5 active:scale-95 transition-all duration-200 cursor-pointer">
+          <svg class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
           </svg>
           <span>Filters</span>
@@ -414,7 +436,7 @@
   <!-- SLIDE-OVER FILTER DRAWER (Partsmanager filters)                       -->
   <!-- ===================================================================== -->
   <div id="filter-drawer-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden" onclick="closeFilterDrawer()"></div>
-  <aside id="filter-drawer" class="fixed inset-y-0 right-0 w-full max-w-sm bg-white shadow-2xl border-l border-volvo-line z-50 hidden flex-col animate-slide-right">
+  <aside id="filter-drawer" class="fixed inset-y-0 right-0 w-full max-w-sm bg-white shadow-2xl border-l border-volvo-line z-50 hidden flex-col animate-slide-right pb-[64px] md:pb-0">
     <div class="px-6 py-4 border-b border-volvo-line flex items-center justify-between">
       <h2 class="text-base font-bold text-volvo-slate">Filters &amp; Sortering</h2>
       <button onclick="closeFilterDrawer()" class="p-2 rounded-xl text-volvo-muted hover:bg-gray-100 cursor-pointer">
@@ -522,8 +544,8 @@
   <!-- ===================================================================== -->
   <!-- PARTS SCANNER MODAL                                                   -->
   <!-- ===================================================================== -->
-  <div id="scanner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up max-h-[92vh] flex flex-col">
+  <div id="scanner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 pb-[64px] sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up max-h-[calc(92vh-64px)] sm:max-h-[92vh] flex flex-col">
       
       <div class="px-5 py-4 border-b border-volvo-line flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -647,8 +669,8 @@
   <!-- ===================================================================== -->
   <!-- TOEVOEGEN / BEWERKEN MODAL                                            -->
   <!-- ===================================================================== -->
-  <div id="item-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up max-h-[92vh] flex flex-col">
+  <div id="item-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 pb-[64px] sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up max-h-[calc(92vh-64px)] sm:max-h-[92vh] flex flex-col">
       <div class="px-6 py-4 border-b border-volvo-line flex items-center justify-between">
         <h3 id="item-modal-title" class="font-bold text-base text-volvo-slate">Nieuw item toevoegen</h3>
         <button onclick="closeModal('item-modal')" class="p-2 rounded-xl text-volvo-muted hover:bg-gray-100 cursor-pointer">
@@ -952,6 +974,11 @@
       },
       saveItem(item) {
         const items = [item, ...this.loadItems()];
+        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(items));
+        return items;
+      },
+      saveItems(newItems) {
+        const items = [...newItems, ...this.loadItems()];
         localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(items));
         return items;
       },
@@ -1677,6 +1704,7 @@
      * =========================================================================
      */
     async function openScannerModal() {
+      setActiveMobileNav('scannen');
       openModal('scanner-modal');
       document.getElementById('scan-result-card').classList.add('hidden');
       document.getElementById('manual-part-input').value = '';
@@ -1686,6 +1714,7 @@
     function closeScannerModal() {
       stopCameraScanner();
       closeModal('scanner-modal');
+      setActiveMobileNav('voorraad');
     }
 
     async function startCameraScanner() {
@@ -1837,6 +1866,7 @@
       }
 
       updateFormPreview();
+      setActiveMobileNav('toevoegen');
       openModal('item-modal');
     }
 
@@ -1924,10 +1954,207 @@
 
     /**
      * =========================================================================
-     * 10. DRAWER & MODAL HELPERS
+     * 9B. EXCEL / CSV IMPORT ("Import lijst")
      * =========================================================================
      */
+    function parseImportNumber(val, fallback = 0) {
+      if (val === null || val === undefined || val === '') return fallback;
+      if (typeof val === 'number') return Number.isFinite(val) ? val : fallback;
+      const cleaned = String(val)
+        .replace(/[€\s]/g, '')
+        .replace(/\.(?=\d{3}(?:,|$))/g, '')
+        .replace(',', '.')
+        .replace(/[^0-9.-]/g, '');
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : fallback;
+    }
+
+    function parseImportBool(val) {
+      if (typeof val === 'boolean') return val;
+      const s = String(val ?? '').trim().toLowerCase();
+      return ['ja', 'yes', 'true', '1', 'x', 'geschikt'].includes(s);
+    }
+
+    function parseImportDate(val) {
+      const today = new Date().toISOString().split('T')[0];
+      if (!val) return today;
+      if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
+        const d = XLSX.SSF.parse_date_code(val);
+        if (d && d.y && d.m && d.d) {
+          return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
+        }
+      }
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const nl = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (nl) return `${nl[3]}-${nl[2].padStart(2, '0')}-${nl[1].padStart(2, '0')}`;
+      const parsed = new Date(str);
+      return isNaN(parsed.getTime()) ? today : parsed.toISOString().split('T')[0];
+    }
+
+    function pickImportField(normRow, keys, fallback = '') {
+      for (const k of keys) {
+        if (normRow[k] !== undefined && String(normRow[k]).trim() !== '') {
+          return String(normRow[k]).trim();
+        }
+      }
+      return fallback;
+    }
+
+    function mapExcelRowToItem(rawRow, index) {
+      const norm = {};
+      Object.keys(rawRow).forEach(k => {
+        const cleanKey = k.toLowerCase().trim().replace(/\s+/g, ' ');
+        norm[cleanKey] = rawRow[k];
+      });
+
+      const defaultBranch = currentUser ? currentUser.branch : 'Echt';
+      const vestigingRaw = pickImportField(norm, ['vestiging', 'branch', 'filiaal'], defaultBranch);
+      const vestiging = ['Echt', 'Venlo', 'Boxmeer'].find(b => b.toLowerCase() === vestigingRaw.toLowerCase()) || defaultBranch;
+
+      const hoofdgroep = pickImportField(norm, ['hoofdgroep', 'categorie', 'category', 'groep', 'type'], 'Nieuwe wintersets');
+      const aantalStuks = Math.max(1, Math.round(parseImportNumber(norm['stuks'] ?? norm['aantalstuks'] ?? norm['aantal'] ?? norm['qty'], 4)));
+      const model = pickImportField(norm, ['model', 'volvo model', 'auto'], 'XC60');
+
+      let inch = pickImportField(norm, ['inch', 'velgmaat', 'maat inch'], '19"');
+      if (/^\d{2}$/.test(inch)) inch = `${inch}"`;
+
+      const velgNaam = pickImportField(norm, ['velg', 'velgnaam', 'omschrijving', 'naam', 'beschrijving', 'onderdeel'], 'Geïmporteerd onderdeel');
+      const onderdeelnummer = pickImportField(norm, ['onderdeelnummer', 'artikelnr', 'artikelnummer', 'partnumber', 'part number', 'nummer', 'sku'], '');
+      const merkBand = pickImportField(norm, ['merk band', 'merkband', 'merk', 'bandenmerk'], 'Michelin');
+      const bandenmaat = pickImportField(norm, ['maat', 'bandenmaat', 'bandmaat', 'tire size'], '');
+      const dot = pickImportField(norm, ['dot', 'dot code'], '');
+      const conditie = pickImportField(norm, ['conditie', 'staat'], 'Als nieuw');
+      const schadeNotitie = pickImportField(norm, ['schadenotitie', 'schade', 'notitie', 'opmerking'], '');
+      const locatieCode = pickImportField(norm, ['locatie', 'locatiecode', 'rek', 'stelling'], '');
+      const status = pickImportField(norm, ['status'], 'Beschikbaar');
+
+      const avgTread = parseImportNumber(norm['profiel gem'] ?? norm['profiel'] ?? norm['profiel (mm)'], 8.0);
+      const profiel = {
+        lv: parseImportNumber(norm['lv'] ?? norm['profiel lv'], avgTread),
+        rv: parseImportNumber(norm['rv'] ?? norm['profiel rv'], avgTread),
+        la: parseImportNumber(norm['la'] ?? norm['profiel la'], avgTread),
+        ra: parseImportNumber(norm['ra'] ?? norm['profiel ra'], avgTread)
+      };
+
+      const voorraadwaarde = parseImportNumber(norm['voorraadwaarde (eur)'] ?? norm['voorraadwaarde'] ?? norm['inkoopprijs'] ?? norm['waarde'], 0);
+      const verkoopRaw = norm['klantprijs (eur)'] ?? norm['klantprijs'] ?? norm['verkoopprijs'] ?? norm['prijs'];
+      const verkoopprijs = (verkoopRaw !== undefined && String(verkoopRaw).trim() !== '') ? parseImportNumber(verkoopRaw, null) : null;
+
+      return {
+        id: `PI-${Date.now().toString().slice(-5)}-${index}`,
+        vestiging,
+        hoofdgroep,
+        aantalStuks,
+        model,
+        inch,
+        velgNaam,
+        onderdeelnummer,
+        merkBand,
+        bandenmaat,
+        dot,
+        profiel,
+        conditie,
+        schadeNotitie,
+        pastOpT8: parseImportBool(norm['t8 geschikt'] ?? norm['pastopt8'] ?? norm['t8']),
+        tpms: parseImportBool(norm['tpms']),
+        gebalanceerd: norm['gebalanceerd'] !== undefined && norm['gebalanceerd'] !== '' ? parseImportBool(norm['gebalanceerd']) : true,
+        naafdoppen: norm['naafdoppen'] !== undefined && norm['naafdoppen'] !== '' ? parseImportBool(norm['naafdoppen']) : true,
+        voorraadwaarde,
+        verkoopprijs,
+        status,
+        gereserveerdDoor: null,
+        referentie: '',
+        opnameDatum: parseImportDate(norm['opnamedatum'] ?? norm['datum']),
+        locatieCode
+      };
+    }
+
+    async function handleExcelImport(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      if (typeof XLSX === 'undefined') {
+        showToast('Excel-bibliotheek niet geladen. Controleer de internetverbinding.');
+        return;
+      }
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const firstSheetName = workbook.SheetNames[0];
+        if (!firstSheetName) {
+          showToast('Geen werkblad gevonden in dit bestand.');
+          return;
+        }
+
+        const sheet = workbook.Sheets[firstSheetName];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+        const validRows = rows.filter(r => Object.values(r).some(v => String(v).trim() !== ''));
+
+        if (!validRows.length) {
+          showToast('Het Excel-bestand bevat geen rijen.');
+          return;
+        }
+
+        const importedItems = validRows.map((row, idx) => mapExcelRowToItem(row, idx + 1));
+        allItems = DataService.saveItems(importedItems);
+        applyFilters();
+        showToast(`${importedItems.length} ${importedItems.length === 1 ? 'onderdeel' : 'onderdelen'} geïmporteerd`);
+      } catch (err) {
+        console.error('Excel import fout:', err);
+        showToast('Kon het Excel-bestand niet inlezen.');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 10. DRAWER & MODAL HELPERS + MOBIELE NAVIGATIE
+     * =========================================================================
+     */
+    function setActiveMobileNav(tab) {
+      const tabs = ['voorraad', 'scannen', 'toevoegen', 'filters'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`mob-nav-${t}`);
+        if (!btn) return;
+        const icon = btn.querySelector('svg');
+        if (t === tab) {
+          btn.classList.remove('text-volvo-muted', 'hover:text-volvo-navy');
+          btn.classList.add('bg-volvo-navy', 'text-white', 'shadow-sm', 'mob-nav-active');
+          if (icon) icon.classList.add('scale-105');
+        } else {
+          btn.classList.remove('bg-volvo-navy', 'text-white', 'shadow-sm', 'mob-nav-active');
+          btn.classList.add('text-volvo-muted', 'hover:text-volvo-navy');
+          if (icon) icon.classList.remove('scale-105');
+        }
+      });
+    }
+
+    function switchMobileTab(tab) {
+      // Sluit eventueel openstaande overlays voordat we naar het gekozen menu gaan
+      const scannerOpen = !document.getElementById('scanner-modal').classList.contains('hidden');
+      const itemOpen = !document.getElementById('item-modal').classList.contains('hidden');
+      const filterOpen = !document.getElementById('filter-drawer').classList.contains('hidden');
+
+      if (scannerOpen && tab !== 'scannen') closeScannerModal();
+      if (itemOpen && tab !== 'toevoegen') closeModal('item-modal');
+      if (filterOpen && tab !== 'filters') closeFilterDrawer();
+
+      if (tab === 'voorraad') {
+        setActiveMobileNav('voorraad');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (tab === 'scannen') {
+        if (!scannerOpen) openScannerModal();
+      } else if (tab === 'toevoegen') {
+        if (!itemOpen) openItemModal();
+      } else if (tab === 'filters') {
+        if (!filterOpen) openFilterDrawer();
+      }
+    }
+
     function openFilterDrawer() {
+      setActiveMobileNav('filters');
       document.getElementById('filter-drawer-backdrop').classList.remove('hidden');
       const drawer = document.getElementById('filter-drawer');
       drawer.classList.remove('hidden');
@@ -1939,6 +2166,7 @@
       const drawer = document.getElementById('filter-drawer');
       drawer.classList.add('hidden');
       drawer.classList.remove('flex');
+      setActiveMobileNav('voorraad');
     }
 
     function openModal(id) {
@@ -1951,6 +2179,9 @@
       const el = document.getElementById(id);
       el.classList.add('hidden');
       el.classList.remove('flex');
+      if (id === 'item-modal' || id === 'scanner-modal') {
+        setActiveMobileNav('voorraad');
+      }
     }
 
     ['scanner-modal', 'detail-modal', 'item-modal', 'bode-modal'].forEach(id => {
