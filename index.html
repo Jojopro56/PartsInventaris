@@ -79,6 +79,14 @@
       animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    @keyframes slideUpSheet {
+      from { opacity: 0; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     @keyframes scanLine {
       0%, 100% { top: 15%; }
       50% { top: 82%; }
@@ -622,25 +630,77 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- Resultaatkaart -->
-        <div id="scan-result-card" class="hidden p-4 rounded-2xl bg-volvo-ice border border-volvo-navy/20 space-y-3 animate-fade-up">
-          <div>
-            <span id="scan-result-badge" class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-volvo-navy text-white mb-1">Volvo Onderdeel Herkend</span>
-            <h4 id="scan-result-title" class="text-sm font-bold text-volvo-slate">5-Double Spoke Black Diamond Cut</h4>
-            <p id="scan-result-sub" class="text-xs text-volvo-muted mt-0.5">Code: #32209356 • XC60 • 19"</p>
+  <!-- ===================================================================== -->
+  <!-- SLIDE-UP SCAN PREVIEW SHEET (Naar boven schuivend onderdeel-menu)     -->
+  <!-- ===================================================================== -->
+  <div id="scan-preview-backdrop" onclick="closeScanPreview()"
+    class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-[65] hidden"></div>
+
+  <div id="scan-preview-sheet"
+    class="fixed inset-x-0 bottom-0 z-[70] hidden justify-center pointer-events-none">
+    <div class="pointer-events-auto w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl sm:mb-6 shadow-2xl border border-volvo-line overflow-hidden animate-slide-up">
+      <!-- Drag handle -->
+      <div class="pt-2.5 pb-1 flex justify-center">
+        <span class="w-10 h-1 rounded-full bg-slate-300"></span>
+      </div>
+
+      <!-- Header met status-badge en kruisje -->
+      <div class="px-5 pb-3 pt-1 flex items-center justify-between gap-3 border-b border-volvo-line">
+        <span id="scan-preview-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-volvo-navy text-white">
+          Volvo Onderdeel Herkend
+        </span>
+        <button type="button" onclick="closeScanPreview()" title="Annuleren en terug naar scanner"
+          class="p-2 -mr-1 rounded-xl text-volvo-muted hover:text-volvo-slate hover:bg-gray-100 active:scale-95 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Onderdeel preview inhoud -->
+      <div class="p-5 space-y-4">
+        <div class="flex items-start gap-3.5">
+          <!-- Icoon: wiel/band bij bekend onderdeel, vraagteken bij onbekend -->
+          <div id="scan-preview-icon" class="w-14 h-14 rounded-2xl bg-volvo-ice border border-volvo-navy/15 flex items-center justify-center shrink-0">
           </div>
+          <div class="min-w-0 flex-1">
+            <h4 id="scan-preview-title" class="text-base font-bold text-volvo-slate leading-snug break-words">5-Double Spoke Black Diamond Cut</h4>
+            <p id="scan-preview-sub" class="text-xs text-volvo-muted mt-0.5 font-mono">Onderdeelnr: #32209356</p>
+          </div>
+        </div>
 
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" onclick="searchScannedInInventory()"
-              class="min-h-[44px] py-2 px-3 rounded-xl bg-white border border-volvo-navy text-volvo-navy text-xs font-semibold hover:bg-blue-50 transition cursor-pointer">
-              Toon in voorraad
+        <!-- Specificaties grid (gevuld via JS) -->
+        <div id="scan-preview-details" class="grid grid-cols-2 gap-2 text-xs">
+        </div>
+
+        <!-- Actieknoppen -->
+        <div class="space-y-2 pt-1">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="scan-preview-stock-btn" onclick="searchScannedInInventory()"
+              class="min-h-[46px] py-2.5 px-3 rounded-xl bg-white border border-volvo-navy text-volvo-navy text-xs font-semibold hover:bg-volvo-ice active:scale-98 transition cursor-pointer flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+              </svg>
+              <span id="scan-preview-stock-label">Bekijk voorraad</span>
             </button>
+
             <button type="button" onclick="addScannedToInventory()"
-              class="min-h-[44px] py-2 px-3 rounded-xl bg-volvo-navy text-white text-xs font-semibold hover:bg-volvo-navyHover transition cursor-pointer">
-              + Toevoegen aan voorraad
+              class="min-h-[46px] py-2.5 px-3 rounded-xl bg-volvo-navy text-white text-xs font-semibold hover:bg-volvo-navyHover active:scale-98 transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              <span>Voeg toe aan voorraad</span>
             </button>
           </div>
+
+          <button type="button" onclick="closeScanPreview()"
+            class="w-full min-h-[42px] py-2 px-3 rounded-xl border border-volvo-line bg-volvo-canvas text-volvo-muted hover:text-volvo-slate hover:bg-gray-100 text-xs font-semibold transition cursor-pointer">
+            Annuleren &amp; opnieuw scannen
+          </button>
         </div>
       </div>
     </div>
@@ -1719,13 +1779,14 @@
      */
     async function openScannerModal() {
       setActiveMobileNav('scannen');
+      closeScanPreview(false);
       openModal('scanner-modal');
-      document.getElementById('scan-result-card').classList.add('hidden');
       document.getElementById('manual-part-input').value = '';
       await startCameraScanner();
     }
 
     function closeScannerModal() {
+      closeScanPreview(false);
       stopCameraScanner();
       closeModal('scanner-modal');
       setActiveMobileNav('voorraad');
@@ -1734,6 +1795,7 @@
     let zxingReader = null;
     let scannerCanvas = null;
     let lastScanTrigger = { code: '', time: 0 };
+    let isScanPreviewOpen = false;
 
     function getZxingReader() {
       if (zxingReader) return zxingReader;
@@ -1821,7 +1883,7 @@
         let isDecoding = false;
 
         scanInterval = setInterval(async () => {
-          if (isDecoding || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+          if (isScanPreviewOpen || isDecoding || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
           isDecoding = true;
           try {
             const maxW = 720;
@@ -1903,38 +1965,108 @@
       video.classList.add('hidden');
     }
 
+    function openScanPreview() {
+      isScanPreviewOpen = true;
+      document.getElementById('scan-preview-backdrop').classList.remove('hidden');
+      const sheet = document.getElementById('scan-preview-sheet');
+      sheet.classList.remove('hidden');
+      sheet.classList.add('flex');
+    }
+
+    function closeScanPreview(resetTrigger = true) {
+      isScanPreviewOpen = false;
+      if (resetTrigger) lastScanTrigger = { code: '', time: 0 };
+      document.getElementById('scan-preview-backdrop').classList.add('hidden');
+      const sheet = document.getElementById('scan-preview-sheet');
+      sheet.classList.add('hidden');
+      sheet.classList.remove('flex');
+    }
+
     function processScannedCode(rawCode) {
       const cleanCode = (rawCode || '').trim().replace(/[^a-zA-Z0-9]/g, '');
       if (!cleanCode) return;
 
       const catalogMatch = VOLVO_PART_CATALOG[cleanCode];
-      const stockCount = allItems.filter(i => i.onderdeelnummer === cleanCode).length;
+      const inventoryMatches = allItems.filter(i => (i.onderdeelnummer || '').toLowerCase() === cleanCode.toLowerCase());
+      const firstInv = inventoryMatches[0];
+      const stockCount = inventoryMatches.length;
+      const isKnown = !!(catalogMatch || firstInv);
 
+      const source = catalogMatch || firstInv;
       lastScannedData = {
         onderdeelnummer: cleanCode,
-        velgNaam: catalogMatch ? catalogMatch.velgNaam : `Volvo Wielset #${cleanCode}`,
-        model: catalogMatch ? catalogMatch.model : 'XC60',
-        inch: catalogMatch ? catalogMatch.inch : '19"',
-        hoofdgroep: catalogMatch ? catalogMatch.hoofdgroep : 'Nieuwe wintersets',
-        merkBand: catalogMatch ? catalogMatch.merkBand : 'Michelin',
-        bandenmaat: catalogMatch ? catalogMatch.bandenmaat : '235/55 R19',
-        pastOpT8: catalogMatch ? catalogMatch.pastOpT8 : false
+        velgNaam: source ? source.velgNaam : `Onbekend onderdeel #${cleanCode}`,
+        model: source ? source.model : 'XC60',
+        inch: source ? source.inch : '19"',
+        hoofdgroep: source ? source.hoofdgroep : 'Nieuwe wintersets',
+        merkBand: source ? source.merkBand : 'Michelin',
+        bandenmaat: source ? source.bandenmaat : '',
+        pastOpT8: source ? !!source.pastOpT8 : false
       };
 
-      document.getElementById('scan-result-badge').textContent = catalogMatch
-        ? `Volvo Catalogus Match • ${stockCount}x in voorraad`
-        : `Code Gescand • ${stockCount}x in voorraad`;
-      document.getElementById('scan-result-title').textContent = lastScannedData.velgNaam;
-      document.getElementById('scan-result-sub').textContent =
-        `Onderdeelnr: #${cleanCode} • Volvo ${lastScannedData.model} (${lastScannedData.inch})`;
+      const badgeEl = document.getElementById('scan-preview-badge');
+      const iconEl = document.getElementById('scan-preview-icon');
+      const titleEl = document.getElementById('scan-preview-title');
+      const subEl = document.getElementById('scan-preview-sub');
+      const detailsEl = document.getElementById('scan-preview-details');
+      const stockLabelEl = document.getElementById('scan-preview-stock-label');
 
-      document.getElementById('scan-result-card').classList.remove('hidden');
-      showToast(`Code #${cleanCode} herkend`);
+      if (isKnown) {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-volvo-navy text-white';
+        badgeEl.textContent = catalogMatch
+          ? `Volvo Onderdeel Herkend • ${stockCount}x in voorraad`
+          : `Gevonden in Voorraad • ${stockCount}x`;
+        iconEl.className = 'w-14 h-14 rounded-2xl bg-volvo-ice border border-volvo-navy/15 flex items-center justify-center shrink-0';
+        iconEl.innerHTML = getWheelSVG(lastScannedData);
+        titleEl.textContent = lastScannedData.velgNaam;
+        subEl.textContent = `Onderdeelnr: #${cleanCode}`;
+        detailsEl.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-volvo-canvas border border-volvo-line">
+            <div class="text-[10px] font-semibold uppercase text-volvo-muted">Model &amp; Maat</div>
+            <div class="font-bold text-volvo-slate mt-0.5">Volvo ${lastScannedData.model} • ${lastScannedData.inch}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-volvo-canvas border border-volvo-line">
+            <div class="text-[10px] font-semibold uppercase text-volvo-muted">Categorie</div>
+            <div class="font-bold text-volvo-slate mt-0.5 truncate">${lastScannedData.hoofdgroep}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-volvo-canvas border border-volvo-line">
+            <div class="text-[10px] font-semibold uppercase text-volvo-muted">Band</div>
+            <div class="font-bold text-volvo-slate mt-0.5 truncate">${lastScannedData.merkBand}${lastScannedData.bandenmaat ? ' • ' + lastScannedData.bandenmaat : ''}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-volvo-canvas border border-volvo-line">
+            <div class="text-[10px] font-semibold uppercase text-volvo-muted">Voorraadstatus</div>
+            <div class="font-bold ${stockCount > 0 ? 'text-emerald-700' : 'text-volvo-muted'} mt-0.5">${stockCount > 0 ? `${stockCount}x beschikbaar` : 'Nog niet op voorraad'}</div>
+          </div>
+        `;
+      } else {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-200';
+        badgeEl.textContent = 'Onbekend Onderdeel';
+        iconEl.className = 'w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0';
+        iconEl.innerHTML = `
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9.25a2.5 2.5 0 014.85.85c0 1.65-2.35 2.15-2.35 3.4"/>
+            <circle cx="12" cy="16.75" r="0.8" fill="currentColor" stroke="none"/>
+          </svg>
+        `;
+        titleEl.textContent = `Onbekend onderdeel #${cleanCode}`;
+        subEl.textContent = 'Niet gevonden in Volvo-catalogus of huidige voorraad';
+        detailsEl.innerHTML = `
+          <div class="col-span-2 p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-amber-900">
+            Deze code staat nog niet in de catalogus. Je kunt het onderdeel direct handmatig toevoegen aan de voorraad of opnieuw scannen.
+          </div>
+        `;
+      }
+
+      stockLabelEl.textContent = stockCount > 0 ? `Bekijk voorraad (${stockCount})` : 'Zoek in voorraad';
+      openScanPreview();
+      showToast(isKnown ? `Onderdeel #${cleanCode} herkend` : `Onbekende code #${cleanCode} gescand`);
     }
 
     function searchScannedInInventory() {
       if (!lastScannedData) return;
       const code = lastScannedData.onderdeelnummer;
+      closeScanPreview(false);
       closeScannerModal();
       resetAllFilters();
       document.getElementById('search-input').value = code;
@@ -1944,6 +2076,7 @@
     function addScannedToInventory() {
       if (!lastScannedData) return;
       const prefill = { ...lastScannedData };
+      closeScanPreview(false);
       closeScannerModal();
       openItemModal(null, prefill);
     }
