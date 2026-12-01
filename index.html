@@ -45,7 +45,7 @@
 
   <style>
     body {
-      background-color: #F8FAFC;
+      background-color: #EEF2F6;
       color: #0F172A;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
@@ -238,11 +238,11 @@
   <div id="app-shell" class="hidden flex-1 flex flex-col pb-24 md:pb-10">
 
     <!-- RUSTIGE SCANDINAVISCHE HEADER -->
-    <header class="bg-white border-b border-volvo-line sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
         
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-volvo-navy text-white flex items-center justify-center shrink-0">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-volvo-navy text-white flex items-center justify-center shrink-0 shadow-xs">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="12" cy="12" r="8"/>
               <line x1="17.65" y1="6.35" x2="21" y2="3"/>
@@ -252,14 +252,14 @@
           </div>
           <div class="truncate">
             <h1 class="text-sm sm:text-base font-bold text-volvo-slate leading-tight truncate">Parts Inventaris</h1>
-            <p class="text-[11px] text-volvo-muted truncate">Volvo Rutten • Echt • Venlo • Boxmeer</p>
+            <p class="text-[11px] text-volvo-muted truncate hidden sm:block">Volvo Rutten • Echt • Venlo • Boxmeer</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <!-- Parts Scanner knop (Desktop) -->
           <button onclick="openScannerModal()"
-            class="hidden md:inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-volvo-ice text-volvo-navy hover:bg-blue-100/80 border border-volvo-navy/15 transition cursor-pointer">
+            class="hidden md:inline-flex items-center gap-2 min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-volvo-ice text-volvo-navy hover:bg-blue-100/80 border border-volvo-navy/15 transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/>
             </svg>
@@ -268,7 +268,7 @@
 
           <!-- Nieuw item knop (Desktop) -->
           <button onclick="openItemModal()"
-            class="hidden md:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-volvo-navy text-white hover:bg-volvo-navyHover transition cursor-pointer">
+            class="hidden md:inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-volvo-navy text-white hover:bg-volvo-navyHover transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
             </svg>
@@ -278,11 +278,12 @@
           <!-- Import lijst (Excel .xlsx / .xls / .csv) -->
           <input type="file" id="excel-import-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)">
           <button onclick="document.getElementById('excel-import-input').click()" title="Importeer Excel-lijst (.xlsx, .xls, .csv)"
-            class="inline-flex items-center gap-1.5 min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold border border-volvo-line bg-white text-volvo-slate hover:bg-volvo-ice hover:text-volvo-navy hover:border-volvo-navy/25 active:scale-95 transition cursor-pointer">
+            class="inline-flex items-center gap-1.5 min-h-[38px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-volvo-slate hover:bg-volvo-ice hover:text-volvo-navy hover:border-volvo-navy/25 active:scale-95 transition cursor-pointer whitespace-nowrap">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
             </svg>
-            <span>Import lijst</span>
+            <span class="hidden sm:inline">Import lijst</span>
+            <span class="sm:hidden">Import</span>
           </button>
 
           <!-- CSV Export (Desktop) -->
@@ -316,41 +317,41 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
       <!-- COMPACTE PARTSMANAGER KPI-STRIP (3 kerncijfers, klikbaar als snelfilter) -->
-      <section aria-label="Voorraad kerncijfers" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+      <section aria-label="Voorraad kerncijfers" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
         
         <!-- 1. Totale Voorraadwaarde -->
-        <div onclick="resetAllFilters()" class="bg-white rounded-2xl border border-volvo-line p-4 sm:p-5 cursor-pointer hover:border-volvo-navy/30 transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-volvo-muted">Totale voorraadwaarde</span>
+        <div onclick="resetAllFilters()" class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 cursor-pointer hover:border-volvo-navy/30 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-volvo-muted">Totale voorraad</span>
             <span id="kpi-total-items" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-volvo-ice text-volvo-navy">0 items</span>
           </div>
-          <div id="kpi-total-val" class="text-xl sm:text-2xl font-bold text-volvo-slate mt-1.5 tracking-tight">€ 0</div>
-          <div id="kpi-branch-breakdown" class="text-[11px] text-volvo-muted mt-1 truncate">Echt € 0 • Venlo € 0 • Boxmeer € 0</div>
+          <div id="kpi-total-val" class="text-lg sm:text-2xl font-bold text-volvo-slate mt-1 tracking-tight">€ 0</div>
+          <div id="kpi-branch-breakdown" class="text-[11px] text-volvo-muted mt-0.5 truncate">Echt € 0 • Venlo € 0 • Boxmeer € 0</div>
         </div>
 
         <!-- 2. Beschikbaar bij collega-vestigingen ("Weg te plukken") -->
-        <div onclick="toggleOtherBranchesFilter()" id="kpi-card-others" class="bg-white rounded-2xl border border-volvo-line p-4 sm:p-5 cursor-pointer hover:border-volvo-navy/30 transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-volvo-muted">Direct weg te plukken</span>
+        <div onclick="toggleOtherBranchesFilter()" id="kpi-card-others" class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 cursor-pointer hover:border-volvo-navy/30 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-volvo-muted">Weg te plukken</span>
             <span id="kpi-others-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">0 sets</span>
           </div>
-          <div id="kpi-others-val" class="text-xl sm:text-2xl font-bold text-volvo-slate mt-1.5 tracking-tight">€ 0</div>
-          <div id="kpi-others-sub" class="text-[11px] text-volvo-navy font-medium mt-1">Voorraad bij collega-vestigingen</div>
+          <div id="kpi-others-val" class="text-lg sm:text-2xl font-bold text-volvo-slate mt-1 tracking-tight">€ 0</div>
+          <div id="kpi-others-sub" class="text-[11px] text-volvo-navy font-medium mt-0.5">Bij collega-vestigingen</div>
         </div>
 
         <!-- 3. Langstaanders (> 90 dagen) -->
-        <div onclick="toggleStaleFilter()" id="kpi-card-stale" class="bg-white rounded-2xl border border-volvo-line p-4 sm:p-5 cursor-pointer hover:border-volvo-navy/30 transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-volvo-muted">Langstaanders (&gt; 90 dgn)</span>
+        <div onclick="toggleStaleFilter()" id="kpi-card-stale" class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 cursor-pointer hover:border-volvo-navy/30 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-volvo-muted">Langstaanders &gt;90d</span>
             <span id="kpi-stale-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">0 items</span>
           </div>
-          <div id="kpi-stale-val" class="text-xl sm:text-2xl font-bold text-volvo-slate mt-1.5 tracking-tight">€ 0</div>
-          <div class="text-[11px] text-volvo-muted mt-1">Prioriteit voor afbouw voorraadwaarde</div>
+          <div id="kpi-stale-val" class="text-lg sm:text-2xl font-bold text-volvo-slate mt-1 tracking-tight">€ 0</div>
+          <div class="text-[11px] text-volvo-muted mt-0.5">Prioriteit voor afbouw</div>
         </div>
       </section>
 
-      <!-- ZOEK- & SNELFILTERBALK -->
-      <section aria-label="Zoeken en filteren" class="space-y-3">
+      <!-- ZOEK- & FILTERPANEEL (Duidelijk afgebakend controlepaneel) -->
+      <section aria-label="Zoeken en filteren" class="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
           
           <!-- Zoekveld -->
@@ -359,8 +360,8 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
             <input type="text" id="search-input" oninput="applyFilters()"
-              placeholder="Zoek op onderdeelnummer, velgnaam, maat (235/55 R19), model of merk..."
-              class="w-full min-h-[44px] pl-10 pr-9 py-2.5 text-sm bg-white rounded-xl border border-volvo-line focus:outline-none focus:ring-2 focus:ring-volvo-navy">
+              placeholder="Zoek op onderdeelnr, velg, maat, model of merk..."
+              class="w-full min-h-[44px] pl-10 pr-9 py-2.5 text-sm bg-slate-50 focus:bg-white rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-volvo-navy transition">
             <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-volvo-muted hover:text-volvo-slate p-1 cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -371,7 +372,7 @@
           <!-- Knoppen rechts: Filters Drawer + Weergave Switch -->
           <div class="flex items-center gap-2 shrink-0">
             <button onclick="openFilterDrawer()"
-              class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-volvo-line hover:border-volvo-navy/40 text-sm font-medium text-volvo-slate transition cursor-pointer">
+              class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-volvo-ice border border-slate-200 hover:border-volvo-navy/30 text-sm font-medium text-volvo-slate transition cursor-pointer">
               <svg class="w-4 h-4 text-volvo-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
               </svg>
@@ -379,9 +380,9 @@
               <span id="active-filter-badge" class="hidden px-1.5 py-0.2 text-xs font-bold rounded-full bg-volvo-navy text-white">0</span>
             </button>
 
-            <div class="inline-flex rounded-xl border border-volvo-line bg-white p-1 min-h-[44px]">
+            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 min-h-[44px]">
               <button onclick="setViewMode('cards')" id="btn-view-cards" title="Kaartweergave"
-                class="px-3 rounded-lg flex items-center justify-center bg-volvo-ice text-volvo-navy transition cursor-pointer">
+                class="px-3 rounded-lg flex items-center justify-center bg-white shadow-xs text-volvo-navy transition cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
                   <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
@@ -399,45 +400,47 @@
         </div>
 
         <!-- Categorie Pills (Alle 6 groepen + Alles) -->
-        <div class="flex items-center justify-between gap-4">
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="category-pills">
-            <button onclick="setCategoryPill('all')" data-cat="all"
-              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-volvo-navy text-white whitespace-nowrap transition cursor-pointer">
-              Alles
-            </button>
-            <button onclick="setCategoryPill('Nieuwe wintersets')" data-cat="Nieuwe wintersets"
-              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
-              Nieuwe wintersets
-            </button>
-            <button onclick="setCategoryPill('Nieuwe zomersets')" data-cat="Nieuwe zomersets"
-              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
-              Nieuwe zomersets
-            </button>
-            <button onclick="setCategoryPill('Gebruikte wintersets')" data-cat="Gebruikte wintersets"
-              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
-              Gebruikte wintersets
-            </button>
-            <button onclick="setCategoryPill('Gebruikte zomersets')" data-cat="Gebruikte zomersets"
-              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
-              Gebruikte zomersets
-            </button>
-            <button onclick="setCategoryPill('Nieuwe banden')" data-cat="Nieuwe banden"
-              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
-              Nieuwe banden
-            </button>
-            <button onclick="setCategoryPill('Gebruikte banden')" data-cat="Gebruikte banden"
-              class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-volvo-line text-volvo-slate hover:bg-gray-50 whitespace-nowrap transition cursor-pointer">
-              Gebruikte banden
-            </button>
-          </div>
-
-          <span id="results-count-label" class="text-xs text-volvo-muted whitespace-nowrap hidden sm:inline">0 resultaten</span>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" id="category-pills">
+          <button onclick="setCategoryPill('all')" data-cat="all"
+            class="cat-pill min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-volvo-navy text-white whitespace-nowrap transition cursor-pointer">
+            Alles
+          </button>
+          <button onclick="setCategoryPill('Nieuwe wintersets')" data-cat="Nieuwe wintersets"
+            class="cat-pill min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-volvo-slate hover:bg-slate-200/70 whitespace-nowrap transition cursor-pointer">
+            Nieuwe wintersets
+          </button>
+          <button onclick="setCategoryPill('Nieuwe zomersets')" data-cat="Nieuwe zomersets"
+            class="cat-pill min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-volvo-slate hover:bg-slate-200/70 whitespace-nowrap transition cursor-pointer">
+            Nieuwe zomersets
+          </button>
+          <button onclick="setCategoryPill('Gebruikte wintersets')" data-cat="Gebruikte wintersets"
+            class="cat-pill min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-volvo-slate hover:bg-slate-200/70 whitespace-nowrap transition cursor-pointer">
+            Gebruikte wintersets
+          </button>
+          <button onclick="setCategoryPill('Gebruikte zomersets')" data-cat="Gebruikte zomersets"
+            class="cat-pill min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-volvo-slate hover:bg-slate-200/70 whitespace-nowrap transition cursor-pointer">
+            Gebruikte zomersets
+          </button>
+          <button onclick="setCategoryPill('Nieuwe banden')" data-cat="Nieuwe banden"
+            class="cat-pill min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-volvo-slate hover:bg-slate-200/70 whitespace-nowrap transition cursor-pointer">
+            Nieuwe banden
+          </button>
+          <button onclick="setCategoryPill('Gebruikte banden')" data-cat="Gebruikte banden"
+            class="cat-pill min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-volvo-slate hover:bg-slate-200/70 whitespace-nowrap transition cursor-pointer">
+            Gebruikte banden
+          </button>
         </div>
       </section>
 
-      <!-- OVERZICHT VAN DE VOORRAAD -->
-      <section id="inventory-grid" aria-label="Voorraadlijst">
-        <!-- Gevuld via JS -->
+      <!-- DUIDELIJKE SECTIE-AFBAKENING VOOR RESULTATEN -->
+      <section aria-label="Voorraadlijst" class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-volvo-muted">Voorraadresultaten</h2>
+          <span id="results-count-label" class="text-xs font-semibold text-volvo-slate bg-white/80 px-2.5 py-1 rounded-full border border-slate-200/80">0 resultaten</span>
+        </div>
+        <div id="inventory-grid">
+          <!-- Gevuld via JS -->
+        </div>
       </section>
 
     </main>
@@ -681,8 +684,8 @@
     class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-[65] hidden"></div>
 
   <div id="scan-preview-sheet"
-    class="fixed inset-x-0 bottom-0 z-[70] hidden justify-center pointer-events-none">
-    <div class="pointer-events-auto w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl sm:mb-6 shadow-2xl border border-volvo-line overflow-hidden animate-slide-up">
+    class="fixed inset-x-0 bottom-0 z-[70] hidden justify-center pointer-events-none sm:px-4">
+    <div class="pointer-events-auto w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl sm:mb-6 shadow-2xl border border-volvo-line overflow-y-auto max-h-[90dvh] animate-slide-up">
       <!-- Drag handle -->
       <div class="pt-2.5 pb-1 flex justify-center">
         <span class="w-10 h-1 rounded-full bg-slate-300"></span>
@@ -749,8 +752,8 @@
   <!-- ===================================================================== -->
   <!-- DETAIL MODAL (Partsmanager werkblad per set/band)                     -->
   <!-- ===================================================================== -->
-  <div id="detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="detail-modal-content" class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up max-h-[92vh] flex flex-col">
+  <div id="detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 pb-[68px] sm:p-4">
+    <div id="detail-modal-content" class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-volvo-line overflow-hidden animate-fade-up max-h-[calc(92dvh-68px)] sm:max-h-[92vh] flex flex-col">
       <!-- Gevuld via JS -->
     </div>
   </div>
@@ -1166,13 +1169,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- TOAST MELDING                                                         -->
+  <!-- TOAST MELDING (Bovenaan, blokkeert nooit knoppen op mobiel)           -->
   <!-- ===================================================================== -->
-  <div id="toast" class="fixed bottom-24 md:bottom-6 right-4 left-4 sm:left-auto z-[90] hidden items-center gap-2.5 bg-volvo-slate text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-up">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 sm:left-auto sm:right-5 sm:translate-x-0 z-[100] pointer-events-none hidden items-center gap-2 bg-volvo-slate/95 backdrop-blur-md text-white px-4 py-2.5 rounded-full shadow-xl border border-white/10 text-xs sm:text-sm font-medium max-w-[90vw] animate-fade-up">
     <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
     </svg>
-    <span id="toast-msg">Melding</span>
+    <span id="toast-msg" class="truncate">Melding</span>
   </div>
 
   <!-- ===================================================================== -->
@@ -1431,10 +1434,10 @@
       document.querySelectorAll('.cat-pill').forEach(btn => {
         if (btn.dataset.cat === cat) {
           btn.classList.add('bg-volvo-navy', 'text-white', 'font-semibold');
-          btn.classList.remove('bg-white', 'border', 'border-volvo-line', 'text-volvo-slate', 'font-medium');
+          btn.classList.remove('bg-slate-100', 'text-volvo-slate', 'font-medium');
         } else {
           btn.classList.remove('bg-volvo-navy', 'text-white', 'font-semibold');
-          btn.classList.add('bg-white', 'border', 'border-volvo-line', 'text-volvo-slate', 'font-medium');
+          btn.classList.add('bg-slate-100', 'text-volvo-slate', 'font-medium');
         }
       });
       applyFilters();
@@ -1575,14 +1578,14 @@
       const cBtn = document.getElementById('btn-view-cards');
       const tBtn = document.getElementById('btn-view-table');
       if (mode === 'cards') {
-        cBtn.classList.add('bg-volvo-ice', 'text-volvo-navy');
+        cBtn.classList.add('bg-white', 'shadow-xs', 'text-volvo-navy');
         cBtn.classList.remove('text-volvo-muted');
-        tBtn.classList.remove('bg-volvo-ice', 'text-volvo-navy');
+        tBtn.classList.remove('bg-white', 'shadow-xs', 'text-volvo-navy');
         tBtn.classList.add('text-volvo-muted');
       } else {
-        tBtn.classList.add('bg-volvo-ice', 'text-volvo-navy');
+        tBtn.classList.add('bg-white', 'shadow-xs', 'text-volvo-navy');
         tBtn.classList.remove('text-volvo-muted');
-        cBtn.classList.remove('bg-volvo-ice', 'text-volvo-navy');
+        cBtn.classList.remove('bg-white', 'shadow-xs', 'text-volvo-navy');
         cBtn.classList.add('text-volvo-muted');
       }
       renderInventory();
@@ -1619,51 +1622,58 @@
       const isMyBranch = currentUser && item.vestiging === currentUser.branch;
       const daysOld = getDaysOld(item.opnameDatum);
       const hasDamage = item.conditie === 'Stoeprandschade';
+      const photoCount = Array.isArray(item.photos) ? item.photos.length : 0;
+
+      const thumbVisual = photoCount > 0
+        ? `<div class="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+             <img src="${item.photos[0].dataUrl}" alt="${escapeHtml(item.velgNaam)}" class="w-full h-full object-cover">
+             ${photoCount > 1 ? `<span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/70 text-white text-[9px] font-bold">${photoCount}</span>` : ''}
+           </div>`
+        : getWheelSVG(item);
 
       return `
         <article onclick="openDetailModal('${item.id}')"
-          class="bg-white rounded-2xl border ${isReserved ? 'border-amber-300' : 'border-volvo-line'} p-5 hover:border-volvo-navy/40 hover:shadow-sm transition cursor-pointer flex flex-col justify-between gap-4">
+          class="bg-white rounded-2xl border ${isReserved ? 'border-amber-300/90' : 'border-slate-200/90'} p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-volvo-navy/40 hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3.5">
           
-          <!-- Top: Vestiging + Groep + Onderdeelnr -->
+          <!-- Top: Vestiging + Groep & Onderdeelnr -->
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold shrink-0 ${isMyBranch ? 'bg-volvo-navy text-white' : 'bg-volvo-ice text-volvo-navy'}">
+              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold shrink-0 ${isMyBranch ? 'bg-volvo-navy text-white' : 'bg-volvo-ice text-volvo-navy'}">
                 ${item.vestiging}
               </span>
-              <span class="text-xs text-volvo-muted font-medium truncate">${item.hoofdgroep}</span>
+              <span class="text-[11px] text-volvo-muted font-medium truncate">${item.hoofdgroep}</span>
             </div>
-            <span class="text-xs font-mono text-volvo-muted shrink-0">#${item.onderdeelnummer}</span>
+            <span class="text-[11px] font-mono text-volvo-muted shrink-0">#${item.onderdeelnummer}</span>
           </div>
 
-          <!-- Midden: Velg SVG + Kerngegevens -->
+          <!-- Midden: Visual + Rustige Typografie -->
           <div class="flex items-center gap-3.5">
-            ${getWheelSVG(item)}
+            ${thumbVisual}
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-bold text-volvo-navy">Volvo ${item.model} • ${item.inch}</span>
-                <span class="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700">${item.aantalStuks} st.</span>
-                ${item.pastOpT8 ? '<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-50 text-volvo-navy border border-blue-200">T8 OK</span>' : ''}
+              <div class="text-[11px] font-bold uppercase tracking-wide text-volvo-navy">
+                Volvo ${item.model} • ${item.inch} <span class="font-medium text-volvo-muted normal-case">• ${item.aantalStuks} st.</span>
               </div>
               <h3 class="text-sm font-semibold text-volvo-slate truncate mt-0.5">${item.velgNaam}</h3>
-              <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                <span class="text-xs text-volvo-muted">${item.merkBand} ${item.bandenmaat}</span>
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${treadBadge}">
-                  ${avgTread.toFixed(1)} mm
-                </span>
-                ${hasDamage ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200">Schade</span>' : ''}
-                ${(item.photos && item.photos.length > 0) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-volvo-ice text-volvo-navy border border-volvo-navy/15 inline-flex items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>${item.photos.length}</span>` : ''}
-                ${daysOld > 90 && !isReserved ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800">${daysOld}d</span>` : ''}
-              </div>
+              <p class="text-xs text-volvo-muted truncate mt-0.5">${item.merkBand} ${item.bandenmaat}</p>
             </div>
+          </div>
+
+          <!-- Status & Kernindicatoren (rustig, alleen relevante tags) -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${treadBadge}">
+              ${avgTread.toFixed(1)} mm
+            </span>
+            ${item.pastOpT8 ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-volvo-navy">T8</span>' : ''}
+            ${hasDamage ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-red-50 text-red-700">Schade</span>' : ''}
+            ${daysOld > 90 && !isReserved ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800">${daysOld}d</span>` : ''}
           </div>
 
           <!-- Onder: Voorraadwaarde & Actie -->
-          <div class="pt-3 border-t border-volvo-line flex items-center justify-between gap-3">
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
             <div>
-              <span class="text-[11px] text-volvo-muted block">Voorraadwaarde</span>
               <div class="flex items-baseline gap-2">
                 <span class="text-base font-bold text-volvo-slate">${formatEuro(item.voorraadwaarde)}</span>
-                ${item.verkoopprijs ? `<span class="text-[11px] text-volvo-muted">Klant: ${formatEuro(item.verkoopprijs)}</span>` : ''}
+                ${item.verkoopprijs ? `<span class="text-[11px] text-volvo-muted">Klant ${formatEuro(item.verkoopprijs)}</span>` : ''}
               </div>
             </div>
 
@@ -1673,7 +1683,7 @@
               </span>
             ` : `
               <button type="button" onclick="event.stopPropagation(); openDetailModal('${item.id}')"
-                class="min-h-[40px] px-4 py-2 rounded-xl bg-volvo-navy hover:bg-volvo-navyHover text-white text-xs font-semibold transition cursor-pointer">
+                class="min-h-[38px] px-4 py-1.5 rounded-xl bg-volvo-navy hover:bg-volvo-navyHover text-white text-xs font-semibold transition cursor-pointer">
                 Claimen
               </button>
             `}
