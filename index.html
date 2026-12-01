@@ -104,6 +104,24 @@
       animation: navPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    @keyframes scanSuccessFlash {
+      0% { opacity: 0; transform: scale(0.96); }
+      35% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.03); }
+    }
+    .animate-scan-flash {
+      animation: scanSuccessFlash 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.7); opacity: 0; }
+      65% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-check-pop {
+      animation: checkPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     /* Print-styling uitsluitend voor het Bode-label / Pakbon */
     @page {
       margin: 12mm;
@@ -628,6 +646,7 @@
             <div class="absolute inset-6 border-2 border-white/40 rounded-xl"></div>
             <div class="scanner-laser absolute left-8 right-8 h-0.5 bg-emerald-400 shadow-[0_0_8px_#34D399]"></div>
           </div>
+          <div id="scanner-success-flash" class="hidden absolute inset-4 rounded-xl border-2 border-emerald-400 bg-emerald-400/20 pointer-events-none"></div>
           <div id="scanner-status-box" class="p-5 text-center space-y-2.5 max-w-xs">
             <svg class="w-8 h-8 text-slate-400 mx-auto" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
@@ -1169,13 +1188,15 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- TOAST MELDING (Bovenaan, blokkeert nooit knoppen op mobiel)           -->
+  <!-- TOAST MELDING (Bovenaan gecentreerd op mobiel, nooit buiten scherm)   -->
   <!-- ===================================================================== -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 sm:left-auto sm:right-5 sm:translate-x-0 z-[100] pointer-events-none hidden items-center gap-2 bg-volvo-slate/95 backdrop-blur-md text-white px-4 py-2.5 rounded-full shadow-xl border border-white/10 text-xs sm:text-sm font-medium max-w-[90vw] animate-fade-up">
-    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-    </svg>
-    <span id="toast-msg" class="truncate">Melding</span>
+  <div class="fixed top-3 inset-x-0 px-3 sm:px-5 flex justify-center sm:justify-end z-[100] pointer-events-none">
+    <div id="toast" class="hidden items-center gap-2 bg-volvo-slate/95 backdrop-blur-md text-white px-4 py-2.5 rounded-full shadow-xl border border-white/10 text-xs sm:text-sm font-medium max-w-full animate-fade-up">
+      <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+      </svg>
+      <span id="toast-msg" class="truncate">Melding</span>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -2294,7 +2315,76 @@
      * 8. PARTS SCANNER
      * =========================================================================
      */
+    let scanAudioCtx = null;
+
+    function unlockScanAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!scanAudioCtx) scanAudioCtx = new AudioCtx();
+        if (scanAudioCtx.state === 'suspended') {
+          scanAudioCtx.resume().catch(() => {});
+        }
+      } catch {}
+    }
+
+    function playScanSuccessChime(isKnown = true) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!scanAudioCtx) scanAudioCtx = new AudioCtx();
+        if (scanAudioCtx.state === 'suspended') {
+          scanAudioCtx.resume().catch(() => {});
+        }
+
+        const now = scanAudioCtx.currentTime;
+        // Heldere 2-toons "ting-ding!" bell zoals bij contactloos betalen
+        const notes = isKnown ? [1318.51, 1760.0] : [987.77, 1318.51]; // E6->A6 of B5->E6
+        notes.forEach((freq, i) => {
+          const start = now + i * 0.085;
+          const osc = scanAudioCtx.createOscillator();
+          const gain = scanAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.18, start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+
+          osc.connect(gain);
+          gain.connect(scanAudioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.3);
+        });
+      } catch {}
+    }
+
+    function triggerScanSuccessFeedback(isKnown = true) {
+      playScanSuccessChime(isKnown);
+      if (navigator.vibrate) {
+        try { navigator.vibrate([35, 25, 45]); } catch {}
+      }
+
+      // Lichte GPU-vriendelijke flits op het scanvenster
+      const flash = document.getElementById('scanner-success-flash');
+      if (flash) {
+        flash.classList.remove('hidden', 'animate-scan-flash');
+        void flash.offsetWidth; // force reflow voor herhaalde scans
+        flash.classList.add('animate-scan-flash');
+        setTimeout(() => flash.classList.add('hidden'), 430);
+      }
+
+      // Subtiele pop-animatie op het statuslabel en icoon in de preview
+      const iconEl = document.getElementById('scan-preview-icon');
+      if (iconEl) {
+        iconEl.classList.remove('animate-check-pop');
+        void iconEl.offsetWidth;
+        iconEl.classList.add('animate-check-pop');
+      }
+    }
+
     async function openScannerModal() {
+      unlockScanAudio();
       setActiveMobileNav('scannen');
       closeScanPreview(false);
       openModal('scanner-modal');
@@ -2577,6 +2667,7 @@
 
       stockLabelEl.textContent = stockCount > 0 ? `Bekijk voorraad (${stockCount})` : 'Zoek in voorraad';
       openScanPreview();
+      triggerScanSuccessFeedback(isKnown);
       showToast(isKnown ? `Onderdeel #${cleanCode} herkend` : `Onbekende code #${cleanCode} gescand`);
     }
 
